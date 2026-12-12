@@ -1,0 +1,27 @@
+name: Palomar Challenge render check
+on:
+  workflow_dispatch:
+    inputs:
+      challenge_sha256:
+        description: SHA-256 of HSPalomarChallenge.lean at the selected commit
+        required: true
+      request_id:
+        description: "Unique request ID: 32 lowercase hexadecimal characters"
+        required: true
+permissions:
+  contents: read
+jobs:
+  render-challenge:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/render-challenge.yml@e54accd4d2753bddebc7a485cad6f6ca73ec6df5
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: e54accd4d2753bddebc7a485cad6f6ca73ec6df5
+      execution_profile: palomar-standard-v1
+      challenge_sha256: ${{ inputs.challenge_sha256 }}
+      request_id: ${{ inputs.request_id }}
+      challenge_path: HSPalomarChallenge.lean
+      solution_path: HSPalomarSolution.lean
+      comparator_config_path: comparator.json
+      lakefile_path: lakefile.toml
+      lean_toolchain_path: lean-toolchain

@@ -1,0 +1,7 @@
+This source checkpoint does not claim authorship of the existing Hilbert–Smith formalizations.
+Sources adapted from:
+- Cameron-Lyons, Left to Solve PR 174315, with R1 credits to tkaiman and MechaNuggan.
+- longvvy, Left to Solve PR 225517, H2 (local and global Newman proofs).
+- BAIPIAOKER, Left to Solve PR 190001, analytic NSS, adapted from A. Dabrowski.
+- The Formal Conjectures Authors, LieGroupPresentation (Apache 2.0).
+The pinned Dabrowski repository is an external dependency, not included in this archive.
