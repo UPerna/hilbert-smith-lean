@@ -16,7 +16,7 @@ theorem general_hilbert_smith {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [LocallyCompactSpace G]
     [MulAction G X] [ContinuousSMul G X] [FaithfulSMul G X] :
     AdmitsLieGroupStructure G :=
-  hilbertSmith_of_small_inputs OMA.HSReplay.H3 HSFormal.Lemma7.compactTorsionFreeContainsPadic
+  hilbertSmith_of_small_inputs (G := G) (X := X) (n := n) OMA.HSReplay.H3 HSFormal.Lemma7.compactTorsionFreeContainsPadic
     (by
       intro n X _ _ _ _ _ p _ _ _
       exact Hilbert5.hilbert_smith_padic_formulation.variants.second_countable (n := n) (X := X) p)

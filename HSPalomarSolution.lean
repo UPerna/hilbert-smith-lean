@@ -18,7 +18,7 @@ theorem hilbert_smith_conjecture {X : Type*}
     [IsTopologicalGroup G] [LocallyCompactSpace G]
     [MulAction G X] [ContinuousSMul G X] [FaithfulSMul G X] :
     AdmitsLieGroupStructure G :=
-  HSBridge.general_hilbert_smith
+  HSBridge.general_hilbert_smith (G := G) (X := X) (n := n)
 
 #print axioms hilbert_smith_conjecture
 end Hilbert5
