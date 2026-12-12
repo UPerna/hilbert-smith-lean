@@ -48,9 +48,12 @@ def AdmitsLieGroupStructure (G : Type u) [Group G] [TopologicalSpace G] : Prop :
 
 namespace Hilbert5
 
-variable {G : Type*} [Group G] [TopologicalSpace G] {n : ℕ}
+-- Name both independent universes so separately exported declarations match.
+universe uG uX
 
-theorem hilbert_smith_conjecture {X : Type*}
+variable {G : Type uG} [Group G] [TopologicalSpace G] {n : ℕ}
+
+theorem hilbert_smith_conjecture {X : Type uX}
     [TopologicalSpace X] [T2Space X] [ConnectedSpace X]
     [ChartedSpace (EuclideanSpace ℝ (Fin n)) X]
     [IsTopologicalGroup G] [LocallyCompactSpace G]
