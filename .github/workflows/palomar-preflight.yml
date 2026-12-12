@@ -1,9 +1,15 @@
 name: Palomar mechanical preflight
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/palomar-preflight.yml
 permissions:
   contents: read
 jobs:
   palomar-preflight:
+    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Run corrected Hilbert–Smith preflight'
     uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@e54accd4d2753bddebc7a485cad6f6ca73ec6df5
     with:
       repository: ${{ github.repository }}
