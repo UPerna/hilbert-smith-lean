@@ -1,0 +1,100 @@
+name: Palomar registry read-only identity audit
+on:
+  push:
+    branches: [palomar-registry-readonly-audit-20261212]
+    paths:
+      - .github/workflows/palomar-registry-readonly.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  registry-get:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Fetch public registry documents (GET only)
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, urllib.error, urllib.parse, datetime
+          from pathlib import Path
+          origin = "https://data.palomar-registry.org"
+          query = "/api/v1/results"
+          repo = "UPerna/hilbert-smith-lean"
+          prior = "PALOMAR-2026-10-16-000006"
+          key = "c4c86cd2dd280047ff2200769b1a4b0e0c8b7450359eda7170816c75d33da50e"
+          out = Path("registry-evidence")
+          out.mkdir()
+          receipts = {}
+          def get(label, path):
+              url = origin + path
+              req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "Hilbert-Smith-read-only-audit/1.0"}, method="GET")
+              try:
+                  with urllib.request.urlopen(req, timeout=15) as res:
+                      status = res.status
+                      content = res.read(600000)
+                      ctype = res.headers.get("Content-Type", "")
+              except urllib.error.HTTPError as ex:
+                  status = ex.code
+                  content = ex.read(600000)
+                  ctype = ex.headers.get("Content-Type", "")
+              except Exception as ex:
+                  receipts[label] = {"url": url, "error": str(ex)}
+                  print(label, "transport error:", str(ex))
+                  return None
+              (out / (label + ".body")).write_bytes(content)
+              info = {"url": url, "http_status": status, "content_type": ctype, "bytes": len(content)}
+              receipts[label] = info
+              print(label, json.dumps(info, ensure_ascii=False))
+              try:
+                  doc = json.loads(content)
+              except Exception:
+                  print(label, "non-JSON body:", content[:500].decode("utf-8", "replace"))
+                  return None
+              if label.startswith("search-") and status == 200 and isinstance(doc, dict):
+                  entries = doc.get("entries")
+                  print(label, "entries:", json.dumps(entries, ensure_ascii=False)[:20000])
+                  print(label, "next:", doc.get("next"), "revision:", doc.get("revision"))
+              else:
+                  print(label, json.dumps(doc, ensure_ascii=False)[:20000])
+              return doc if status == 200 else None
+          get("health", "/healthz")
+          get("identity", "/registration-identities/" + key + ".json")
+          get("repository", "/repositories/uperna/hilbert-smith-lean.json")
+          def search(label, filters):
+              cursor = None
+              revision = None
+              for page in range(1, 11):
+                  params = dict(filters)
+                  if cursor:
+                      params["cursor"] = cursor
+                  doc = get("search-" + label + "-" + str(page), query + "?" + urllib.parse.urlencode(params))
+                  if not isinstance(doc, dict) or not isinstance(doc.get("entries"), list):
+                      print(label, "INCOMPLETE: missing valid search response")
+                      return
+                  if revision is None:
+                      revision = doc.get("revision")
+                  elif doc.get("revision") != revision:
+                      print(label, "INCOMPLETE: registry revision changed")
+                      return
+                  cursor = doc.get("next")
+                  if not cursor:
+                      print(label, "COMPLETE: exhausted pagination")
+                      return
+              print(label, "INCOMPLETE: bounded page limit")
+          search("repo", {"repo": repo})
+          search("hilbert-smith", {"q": "Hilbert Smith"})
+          search("exact-declaration", {"q": "Hilbert5 hilbert smith conjecture"})
+          search("prior", {"id": prior})
+          get("prior-versions", "/versions/" + prior + ".json")
+          get("prior-v1", "/entries/" + prior + "-v1.json")
+          (out / "receipts.json").write_text(json.dumps({"checked_at": datetime.datetime.now(datetime.timezone.utc).isoformat(), "method": "GET only; no auth, no intake, no mutation", "responses": receipts}, indent=2))
+          PY
+      - name: Upload public lookup evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: palomar-registry-readonly-evidence
+          path: registry-evidence/
+          retention-days: 7
+          if-no-files-found: error
