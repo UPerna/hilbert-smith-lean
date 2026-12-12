@@ -1,5 +1,10 @@
 module
 
+-- Modified by the Hilbert–Smith bridge project from BAIPIAOKER, PR #190001
+-- (2c556f2e7969ceb3fae0396a6d1845de59d93aa2), Apache-2.0. Module/import
+-- port and adapted interface. Original Dabrowski notice preserved below.
+-- Exact source path and blob: NOTICE.txt.
+
 public import FormalConjecturesForMathlib.Geometry.Manifold.LieGroupPresentation
 public import Mathlib
 

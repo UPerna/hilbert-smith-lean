@@ -1,5 +1,9 @@
 module
 
+-- Modified by the Hilbert–Smith bridge project from longvvy, PR #225517
+-- (f316b84d8c946a0846577ff96030be7c7b6e4792), Apache-2.0. Selected proof
+-- portions, module/import port and integration. Source path and blob: NOTICE.txt.
+
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Data.Fin.Tuple.Sort

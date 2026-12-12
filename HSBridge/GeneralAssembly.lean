@@ -1,5 +1,10 @@
 module
 
+-- Modified by the Hilbert–Smith bridge project from Cameron-Lyons, PR #174315
+-- (4e8bd513c7f88d91bb60111d2c25a9e29bc9ad75), Apache-2.0; earlier patterns
+-- credited to tkaiman and MechaNuggan. Selected portions, module/import port
+-- and final assembly. Exact source path and blob: NOTICE.txt.
+
 public import HSBridge.NoSmallSubgroups
 public import FormalConjecturesForMathlib.Geometry.Manifold.LieGroupPresentation
 public import Mathlib.Algebra.Group.Shrink

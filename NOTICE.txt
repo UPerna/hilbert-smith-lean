@@ -1,7 +1,56 @@
-This source checkpoint does not claim authorship of the existing Hilbert–Smith formalizations.
-Sources adapted from:
-- Cameron-Lyons, Left to Solve PR 174315, with R1 credits to tkaiman and MechaNuggan.
-- longvvy, Left to Solve PR 225517, H2 (local and global Newman proofs).
-- BAIPIAOKER, Left to Solve PR 190001, analytic NSS, adapted from A. Dabrowski.
-- The Formal Conjectures Authors, LieGroupPresentation (Apache 2.0).
-The pinned Dabrowski repository is an external dependency, not included in this archive.
+Unrestricted Hilbert–Smith bridge and assembly
+Maintained by Umberto Perna; AI-assisted development. No authorship of the
+existing upstream proofs, first-proof claim, or priority claim is made.
+
+All copied/adapted sources listed below are under Apache License 2.0.
+The root LICENSE is the Apache-2.0 license. Original credits remain applicable.
+The following source pins and blobs were checked against GitHub on 2026-12-12.
+
+HSBridge/GeneralAssembly.lean
+  Adapted by this project from Cameron-Lyons, Left to Solve PR #174315
+  (original single PR #130617). Credit also to tkaiman and MechaNuggan for
+  earlier two-universe descent and LieGroupPresentation pullback patterns.
+  https://github.com/Cameron-Lyons/open-math-agents/blob/4e8bd513c7f88d91bb60111d2c25a9e29bc9ad75/reductions/Hilbert5.hilbert_smith_conjecture.R1.lean
+  Source blob: eb1bc5614affbea5623928d31fcf90370b9f0a36
+  Changes: selected portions, module/import port, namespace and proof assembly.
+
+HSBridge/Newman.lean
+  Adapted by this project from longvvy, Left to Solve PR #225517.
+  https://github.com/longvvy/open-math-agents/blob/f316b84d8c946a0846577ff96030be7c7b6e4792/proofs/Hilbert5.hilbert_smith_conjecture.R1.H2.lean
+  Source blob: c54c83b9d6c65f8ff6277d44b1b5b53fde22b377
+  Changes: selected local/global Newman arguments, module/import port and
+  integration with the chart-small torsion reduction. Original credit retained.
+  Mathematical sources: Newman (1931), DOI 10.1093/qmath/os-2.1.1-a;
+  Dress (1969), DOI 10.1016/0040-9383(69)90010-X.
+
+HSBridge/AnalyticNSS.lean
+  Adapted by this project from BAIPIAOKER, Left to Solve PR #190001.
+  https://github.com/BAIPIAOKER/open-math-agents/blob/2c556f2e7969ceb3fae0396a6d1845de59d93aa2/proofs/Hilbert5.hilbert_smith_conjecture.variants.riemannian.R1.H3.lean
+  Source blob: e81c1c2d998302cc63be5335f67209e96daa5342
+  BAIPIAOKER's development in turn adapts A. Dabrowski's HS_proof at
+  b75523f0036bc857f31620ee18af970151036311; original Apache-2.0 source and
+  license notice preserved in the Lean module.
+  Changes: module/import port, adapted interface and analytic NSS assembly.
+
+HSPalomarChallenge.lean; HSPalomarSolution.lean
+  The Formal Conjectures Authors (Apache-2.0), target declaration from
+  https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/HilbertProblems/5.lean
+  Changes: standalone module and Challenge-local definitions, explicit names
+  for independent universes, and Solution proof supplied by the bridge.
+  FormalConjecturesForMathlib/Geometry/Manifold/LieGroupPresentation.lean
+  is copied unchanged from that revision (blob 6f75a876ee1aeca889c6fa90af87a8d8ac2c5a01);
+  the original copyright/license header is retained.
+
+External dependency (not bundled):
+  https://github.com/adbrw/HS_proof/tree/b75523f0036bc857f31620ee18af970151036311
+  The paper's published byline is "A. Dabrowski's AI agents" (8 October 2026).
+  The upstream paper and formalization supply the indispensable p-adic
+  exclusion and compact torsion-free embedding results. See its AI disclosure.
+  The pinned repository's own notices and licenses, including its MIT-licensed
+  Brouwer files, continue to apply to that dependency.
+
+Remaining HSBridge files implement/integrate chart control, invariant
+neighborhoods, effective compact quotients, torsion exclusion and final NSS
+reduction, using these inputs and Mathlib. This describes the local integration,
+not a claim that the mathematical ideas are original. See formalization.yaml
+and PINS.txt for full references and toolchain pins.

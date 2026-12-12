@@ -15,6 +15,10 @@ limitations under the License.
 -/
 module
 
+-- Modified by the Hilbert–Smith bridge project from Formal Conjectures
+-- (9097e2f90e66d2f6244209cb1c07f7120d17ec53), Apache-2.0. Standalone
+-- Challenge module and explicit independent universe names; see NOTICE.txt.
+
 public import Mathlib.Geometry.Manifold.Algebra.LieGroup
 public import Mathlib.Geometry.Manifold.Instances.Real
 public import Mathlib.Topology.Algebra.ContinuousMonoidHom

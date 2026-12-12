@@ -1,13 +1,22 @@
 version: v0.4
 project:
-  name: "The unrestricted Hilbert–Smith statement in Lean"
+  name: "Unrestricted Hilbert–Smith in Lean: a source-based extension"
   description: >-
-    A Lean formalization of the unrestricted Hilbert–Smith group statement in
-    Formal Conjectures, for faithful continuous actions on a connected Hausdorff
-    finite-dimensional manifold. Neither the acting group nor the manifold is
-    assumed second-countable. The conclusion supplies a Hausdorff real-analytic
-    Lie group and a continuous group isomorphism to it. This is a source-based
-    formalization and assembly, not a new mathematical proof.
+    This Lean development establishes Hilbert5.hilbert_smith_conjecture as
+    stated in Formal Conjectures, for faithful jointly continuous actions of
+    locally compact topological groups on connected Hausdorff finite-dimensional
+    topological manifolds without boundary. Neither the group nor the manifold
+    is assumed second-countable. The conclusion gives a topological group
+    isomorphism to a finite-dimensional Hausdorff real-analytic Lie group,
+    using the convention that Lie groups need not be second-countable.
+    The development builds on the p-adic exclusion and compact torsion-free
+    embedding results of the pinned Dabrowski formalization and adapts prior
+    reductions, Newman's theorem and the analytic no-small-subgroups theorem.
+    It supplies the bridge from the second-countable inputs to the unrestricted
+    group statement. This is source-based formalization and assembly, not a
+    claim of a new mathematical proof, mathematical or formalization priority,
+    or formalization of the separate OpenAI manuscript. The separately named
+    unrestricted p-adic declaration is not selected for verification.
   authors: ["Umberto Perna"]
   responsible_maintainers: ["Umberto Perna"]
   license: Apache-2.0
@@ -16,40 +25,71 @@ classification:
   msc2020: ["57S10", "22D05", "03B35"]
 sources:
   - title: "Integral tail signatures and the Hilbert–Smith conjecture"
-    authors: ["A. Dabrowski"]
+    authors: ["A. Dabrowski's AI agents"]
     type: paper
     location: "https://github.com/adbrw/HS_proof/blob/b75523f0036bc857f31620ee18af970151036311/HSproof.tex"
     relationship: adapts
-    note: "The Lean development uses Dabrowski's p-adic exclusion and compact torsion-free embedding results."
+    note: >-
+      Paper dated 8 October 2026; byline reproduced as published.
+      A. Dabrowski maintains the upstream project. The paper discloses
+      construction steps developed jointly by Opus 5.5 and GPT 6.1 and
+      Lean formalization by Opus 5.5. This development relies on the upstream
+      p-adic exclusion and compact torsion-free embedding results; it does not
+      claim their authorship.
   - title: "The Hilbert–Smith conjecture in every finite dimension"
     authors: ["OpenAI"]
-    type: preprint
+    type: paper
     location: "https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/The-Hilbert-Smith-conjecture-in-every-finite-dimension-September-23-2026/paper.pdf"
     relationship: background
-    note: "This development does not formalize the separate OpenAI proof."
+    note: "Separate preprint dated 23 September 2026; this development does not formalize its argument or assert its review status."
   - title: "Formal Conjectures: HilbertProblems/5.lean"
     authors: ["The Formal Conjectures Authors"]
+    type: other
     location: "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/HilbertProblems/5.lean"
     relationship: other
     note: "Supplies the exact target declaration and LieGroupPresentation definitions."
+  - title: "A theorem on periodic transformations of spaces"
+    authors: ["M. H. A. Newman"]
+    type: paper
+    location: "https://doi.org/10.1093/qmath/os-2.1.1-a"
+    relationship: background
+    note: "1931; classical periodic transformation obstruction."
+  - title: "Newman's theorems on transformation groups"
+    authors: ["Andreas W. M. Dress"]
+    type: paper
+    location: "https://doi.org/10.1016/0040-9383(69)90010-X"
+    relationship: background
+    note: "1969; cohomological argument cited by the adapted Newman proof."
+  - title: "Groups without small subgroups"
+    authors: ["Andrew M. Gleason"]
+    type: paper
+    location: "https://doi.org/10.2307/1969795"
+    relationship: background
+  - title: "Small subgroups of finite-dimensional groups"
+    authors: ["Deane Montgomery", "Leo Zippin"]
+    type: paper
+    location: "https://doi.org/10.2307/1969796"
+    relationship: background
 related_formalizations:
   - id: "https://github.com/adbrw/HS_proof/tree/b75523f0036bc857f31620ee18af970151036311"
     relationship: builds-on
-    note: "Pinned external proof dependency. See also Formal Conjectures PR #7043 for narrower statements."
+    note: "Pinned external proof dependency. See also Formal Conjectures PR #7043 (https://github.com/google-deepmind/formal-conjectures/pull/7043) for narrower statements."
   - id: "https://github.com/lefttosolve2/open-math-agents/pull/174315"
     relationship: adapts
-    note: "Cameron-Lyons: universe and smallness reduction."
+    note: "Cameron-Lyons, head 4e8bd513c7f88d91bb60111d2c25a9e29bc9ad75; universe and smallness reduction with prior credit to tkaiman and MechaNuggan. Source path and blob in NOTICE.txt."
   - id: "https://github.com/lefttosolve2/open-math-agents/pull/225517"
     relationship: adapts
-    note: "longvvy: Newman's theorem."
+    note: "longvvy, head f316b84d8c946a0846577ff96030be7c7b6e4792; Newman's theorem. Source path and blob in NOTICE.txt."
   - id: "https://github.com/lefttosolve2/open-math-agents/pull/190001"
     relationship: adapts
-    note: "BAIPIAOKER: analytic Lie presentation from no small subgroups, adapted from Dabrowski."
+    note: "BAIPIAOKER, head 2c556f2e7969ceb3fae0396a6d1845de59d93aa2; analytic Lie presentation from no small subgroups, adapted from Dabrowski. Source path and blob in NOTICE.txt."
 status:
   scope: >-
     Only Hilbert5.hilbert_smith_conjecture is asserted. This is not a
     registration of the separately named unrestricted p-adic formulation, a
     claim of mathematical priority, or a formalization of the OpenAI argument.
+    Zero sorry counts refer to the selected Solution proof and definition
+    dependency closure, not the intentional isolated Challenge placeholder.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -60,12 +100,19 @@ automation:
     - method: agent
       tool_setup: "OpenAI ChatGPT/Codex assistance for Lean development and packaging; Claude assisted with source and statement audit."
   spend_usd: "not tracked"
-  notes: "The human ran the original pinned Comparator replay on Debian; AI assistance is not a human expert referee report."
+  notes: "The human ran the original pinned Comparator replay on Debian. Umberto Perna is credited for directing and maintaining the bridge and assembly, not for authorship of imported proofs. AI assistance is not a human expert referee report."
 fidelity:
   divergences: "No change to the targeted Formal Conjectures theorem. Uses a different argument from the separate OpenAI preprint."
 review:
-  status: "author replay and AI-assisted statement review of predecessor; Palomar review not yet performed"
-  notes: "Predecessor replay accepted by Lean and NanoDa. Only fresh receipts apply to this repackaging."
+  status: "author replay and AI-assisted statement and provenance audit; Palomar editorial review not performed"
+  notes: >-
+    Full Palomar mechanical preflight passed for predecessor commit
+    f21786e888d65deadee5bb058ced8103fbc36580 on 12 December 2026, run
+    48967471120, artifact 16613973890. Lean, Con-Ron and NanoDa accepted.
+    This revision changes metadata, source comments and workflow triggers;
+    obtain fresh mechanical and render evidence for this exact revision.
+    No expert human referee report, submission, registration or priority
+    claim is asserted.
 alignment:
   namespace: Hilbert5
   statements:

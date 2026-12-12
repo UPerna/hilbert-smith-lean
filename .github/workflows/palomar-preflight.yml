@@ -2,20 +2,20 @@ name: Palomar mechanical preflight
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [palomar-review-20261212]
     paths:
-      - .github/workflows/palomar-preflight.yml
+      - SHA256SUMS
 permissions:
   contents: read
 jobs:
   palomar-preflight:
-    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Run universe-aligned Hilbert–Smith preflight'
+    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Review Hilbert-Smith provenance and run exact-candidate checks'
     uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@e54accd4d2753bddebc7a485cad6f6ca73ec6df5
     with:
       repository: ${{ github.repository }}
       commit: ${{ github.sha }}
       pipeline_commit: e54accd4d2753bddebc7a485cad6f6ca73ec6df5
-      request_id: preflight001
+      request_id: hsreview1212
       mode: full
       execution_profile: palomar-standard-v1
       options: '{"comparator_config_path":"comparator.json","authorization_relationship":"I am a responsible author or maintainer"}'
