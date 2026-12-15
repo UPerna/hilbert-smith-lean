@@ -1,0 +1,653 @@
+% SPDX-License-Identifier: Apache-2.0
+% MODIFIED EXPOSITION. Adapted from OpenAI, The Hilbert--Smith conjecture
+% in every finite dimension, OpenAI Math Release preprint, September 23, 2026.
+% https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/The-Hilbert-Smith-conjecture-in-every-finite-dimension-September-23-2026/paper.pdf
+% ChatGPT rewrote and reordered the exposition, supplied diagrams, examples,
+% calculations and the source comparison, and drafted the added proof in
+% Sections 12--13 following the structure of Umberto Perna's bridge.
+% Perna's AI-assisted Lean project is separate. Its registration covers the
+% Dąbrowski-based route only. No Lean code or upstream PDF is included.
+% Distribute with LICENSE and NOTICE.txt. Compile with pdflatex twice.
+\documentclass[12pt,letterpaper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,geometry,fancyhdr,booktabs,tikz}
+\usetikzlibrary{arrows.meta}
+\geometry{left=1.02in,right=1.02in,top=.98in,bottom=1in,headheight=15pt,headsep=18pt,footskip=32pt}
+\definecolor{ink}{HTML}{123553}
+\definecolor{sea}{HTML}{006863}
+\definecolor{rust}{HTML}{953D22}
+\usepackage[colorlinks,linkcolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Hilbert--Smith through a fixed signature lattice},pdfsubject={Expository adaptation of OpenAI with a separate countability argument},pdfkeywords={Hilbert-Smith, Witt groups, transformation groups}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{ink}\small\sffamily HILBERT--SMITH\quad / \quad A FIXED SIGNATURE LATTICE}
+\fancyhead[R]{\small\color{sea}\sffamily\route}
+\fancyfoot[L]{\footnotesize\color{ink}\sffamily Expository adaptation \enspace/ \enspace after OpenAI, 23 September 2026}
+\fancyfoot[R]{\color{ink}\sffamily\bfseries\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom\linespread{1.045}\selectfont
+\newcommand{\route}{PROOF}
+\newcommand{\topic}[3]{\clearpage\renewcommand{\route}{#1}\section{#2}\label{#3}}
+\newcommand{\lead}[1]{\par{\bfseries\color{ink}#1}\enspace}
+\newcommand{\source}[1]{\par\vfill{\color{sea}\hrule height .45pt}\vspace{3pt}{\footnotesize\sffamily\color{ink}#1\par}}
+\newcommand{\sect}[1]{\hyperref[#1]{\S\ref*{#1}}}
+\newcommand{\R}{\mathbb R}\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}\newcommand{\Zp}{\mathbb Z_p}
+\newcommand{\T}{\mathcal T}\newcommand{\Pe}{\mathcal P}\newcommand{\B}{\mathcal B}
+\newcommand{\D}{\mathbb D}\newcommand{\HH}{\mathcal H}
+\newcommand{\pt}{\mathrm{pt}}\newcommand{\id}{\mathrm{id}}
+\newcommand{\one}{\underline{\mathbb R}}
+\newcommand{\bu}{\overline u_d}
+\newcommand{\bz}{\overline z}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Cone}{Cone}
+\DeclareMathOperator{\Fix}{Fix}
+\DeclareMathOperator{\colim}{colim}
+\newcommand{\repo}{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a}
+\newcommand{\baseurl}{\repo/preprints/The-Hilbert-Smith-conjecture-in-every-finite-dimension-September-23-2026}
+\newcommand{\orig}[2]{\href{\baseurl/paper.pdf\#page=#1}{#2}}
+\newcommand{\partref}[2]{\href{\baseurl/build/sections/#1.tex}{#2}}
+\newcommand{\bridge}{https://github.com/UPerna/hilbert-smith-lean/blob/20a5027133b20dcbd0d92cad88e9f66cbe99bb1e}
+\newcommand{\br}[2]{\href{\bridge/HSBridge/#1.lean}{#2}}
+\newcommand{\sch}[2]{\href{https://webusers.imj-prg.fr/~pierre.schapira/LectNotes/CatShv.pdf\#page=#1}{#2}}
+\newcommand{\bal}[2]{\href{https://www.math.ucla.edu/~balmer/Pubfile/TWG-I.pdf\#page=#1}{#2}}
+\newcommand{\bw}[2]{\href{https://www.numdam.org/article/ASENS_2002_4_35_1_127_0.pdf\#page=#1}{#2}}
+\newcommand{\woo}[2]{\href{https://ems.press/content/serial-article-files/43150?nt=1\#page=#1}{#2}}
+\newcommand{\pard}{\href{https://arxiv.org/pdf/1811.08748\#page=2}{Pardon, pp.~2--3}}
+\newcommand{\tao}{\href{https://terrytao.wordpress.com/2011/08/13/the-hilbert-smith-conjecture/}{Tao, Lemma 7}}
+\newcommand{\gy}{\href{https://terrytao.wordpress.com/2011/10/08/254a-notes-5-the-structure-of-locally-compact-groups-and-hilberts-fifth-problem/}{Gleason--Yamabe, as in Tao, Notes 5, Thm.~1}}
+\begin{document}
+\pdfbookmark[1]{The obstruction and theorem}{opening}
+{\fontsize{23}{27}\selectfont\bfseries\color{ink} Hilbert--Smith through a fixed\\[3pt] signature lattice\par}
+{\sffamily\color{sea}Adapted from OpenAI \enspace/\enspace With a separate countability argument\par}
+{\small\sffamily\color{ink}Edited by Umberto Perna\par}
+\medskip
+How can a degree-one map give an obstruction to an action with arbitrarily large finite quotients? OpenAI assigns a family of classes to the map. The sum has weight four, measured in units of the orientation class. In this argument a quotient of order $p^k$ forces $p^k$ equal weights. Each must belong to the same discrete subgroup of $\Q$, fixed before $k$ is chosen.
+
+\lead{OpenAI, Theorem 1.1.}Let $n\ge1$ be finite. A locally compact, second-countable Hausdorff group acting faithfully and jointly continuously on a nonempty connected, Hausdorff, second-countable topological $n$-manifold without boundary is a Lie group. Faithfulness means that only the identity fixes every point. Individual point stabilizers are arbitrary. The manifold may be noncompact, nonorientable or nontriangulable. In dimension zero a connected nonempty manifold is a point.
+
+\lead{The argument in one calculation.}The classical reduction lets us suppose that the additive group $\Zp=\varprojlim_j\Z/p^j\Z$ acts faithfully. Its open subgroups form a neighborhood basis of zero. Fix odd $d>n$, $d\ge3$. In the Witt group $E_d(S^d)$ write $\bar x=x\otimes1$. For a fixed integer $L_d>0$ the orientation class $u_d$ satisfies
+\begin{equation}\label{lattice}
+ E_d(S^d)\otimes\Q=\Q\bu,\qquad \bu\ne0,\qquad
+ \im(E_d(S^d)\to E_d(S^d)\otimes\Q)\subseteq L_d^{-1}\Z\bu .
+\end{equation}
+Fix a test $a$. For each $m=p^k$ with $k\ge1$, we construct $m$ integral classes $z_i(a)$ whose rational images sum to $4\bu$. A second test $h$ makes its own parts equal and gives
+\[
+ s\,\bz_i(a)=\bz_i(h)=\bz_j(h)=s\,\bz_j(a),\qquad s=s(k)>0.
+\]
+Cancel $s$ on the rational line. Each original part has weight $4/m$, so $4L_d/m$ is an integer. Yet $m$ can be chosen larger than $4L_d$.
+
+\lead{Reading order.}Follow the two tests in \sect{chart}--\sect{move}, the lattice in \sect{forms}--\sect{sig}, and the parts in \sect{chars}--\sect{end}. The student route starts in \sect{student}. Appendix~\ref{ledger} indexes the source audit.
+
+\lead{Removing countability.}Sections \ref{gen}--\ref{gen2} use OpenAI's $p$-adic result and the structure of Umberto Perna's bridge. Neither space needs a countable base. Perna's \href{https://palomar-registry.org/entry?id=PALOMAR-2026-12-14-000055&version=1}{registered Lean proof} uses different inputs (\sect{corres}).
+
+\source{Modified exposition of \orig{2}{OpenAI, 23 September 2026, Thms.~1.1, 1.2 and 6.8}. ChatGPT drafted the text, diagrams and source checks. See \sect{record} for changes and licensing. No independent peer review or formal verification of this exposition is claimed.}
+\topic{GEOMETRY}{One chart and a degree-one test}{chart}
+Assume a faithful $\Zp$-action as above. A closed nonzero subgroup is $H_j=p^j\Zp$ for some $j\ge0$. Indeed an element of least valuation $j$ generates a dense subgroup of $H_j$ and all elements lie in $H_j$. Thus any nonzero closed kernel is open.
+
+\lead{Find a point where the action persists.}Suppose every point has a neighborhood fixed pointwise by some $H_j$. Then $F_j=\operatorname{int}\Fix(H_j)$ cover the manifold. Each $F_j$ is closed as well. For $x\in\overline{F_j}$, the group $H_j$ fixes $x$. Take a neighborhood $N$ of $x$ fixed by $H_\ell$. By compactness of $H_j$ choose a coordinate ball $B\ni x$ with $H_jB\subset N$. All translates contain $x$, so the saturation is connected. On it the action factors through $H_j/(H_j\cap H_\ell)$ and fixes the nonempty open set $F_j\cap H_jB$. Newman's periodic transformation theorem makes each element the identity on the whole saturation. Thus $x\in F_j$. A nonempty $F_j$ must now be the entire manifold, contradicting faithfulness.
+
+Choose $x$ outside every $F_j$ and a ball $B\ni x$ compactly contained in a chart. Joint continuity on $\overline B$ gives an open subgroup $H$ with $H\overline B$ in the chart and $Hx\subset B$. All translates meet $B$, so $O=HB$ is connected. Its restriction kernel is closed and must vanish by the choice of $x$. Orient $O$ by the chart and pass to $2H$. Squares preserve orientation, and $2H$ is open even for $p=2$.
+
+\lead{Averaging without losing degree.}Fix the odd $d$ of the opening and put $W=O\times\R^{d-n}$ with trivial action on the extra coordinates. Collapse $S^d\setminus W$ to $\infty$ in $c:S^d\to W^+$. Compact subsets of $W$ are closed in $S^d$, and their saturations are compact, proving continuity of $c$ and of the extended action at infinity.
+
+Choose a pinch $P:W^+\to S^d$ supported in a closed round ball inside $W$, identifying the ball modulo its boundary with the sphere preserving orientation. Then $\deg(Pc)=1$. For an open $G\subseteq 2H$ small enough, compactness gives $\|P(gw)-P(w)\|<1/2$ uniformly in the unit sphere model. The Haar probability average $A(w)=\int_G P(gw)\,dg$ is invariant. The segment from $P$ to $A$ stays away from zero, so normalization gives
+\begin{equation}\label{a}
+ q:W^+\to Y=W^+/G,\qquad aq=A/\|A\|\simeq P,\qquad\deg(aqc)=1 .
+\end{equation}
+The domain of $a$ is the orbit space. The integer in \eqref{a} is the degree of the composite between oriented spheres. Neither $q$ nor $c$ needs a degree of its own. Fix $G,q,Y,a$ and identify $G$ with $\Zp$ once and for all. Put $y_\infty=q(\infty)$.
+\source{\orig{28}{OpenAI, pp.~28--30}, Proposition 5.1, Lemmas 5.2--5.3, (5.1). Imported rigidity applies only after passage to a periodic action.}
+
+\topic{GEOMETRY}{Where a finite quotient acts freely}{sheets}
+The space $W^+$ is compact metrizable by local compactness and second countability. Maximizing a compatible metric over simultaneous translates gives an invariant compatible metric. Minimizing it between compact orbits gives the quotient metric, for $G$ or any closed subgroup. No dimension estimate for $Y$ follows or is needed.
+
+\lead{For a prescribed positive integer $k$.}Write $H=p^kG$, $m=p^k$, $k\ge1$. If no stabilizer $G_x$ in $W$ lay inside $H$, the chain of closed subgroups would give $p^{k-1}G\subset G_x$ for every $x$. Faithfulness rules this out. At a suitable point $x$, the stabilizer of its image $z$ in $Z=W/H$ is therefore
+\[
+ \operatorname{Stab}_{G/H}(z)=(G_x+H)/H=0 .
+\]
+Write $\tau$ for the image of $1$. Choose disjoint neighborhoods $U_j$ of $\tau^jz$ and take $N=\bigcap_{j=0}^{m-1}\tau^{-j}U_j$. For $r:Z\to W/G$ put $V=r(N)$. The quotient map is open. Each disjoint translate $\tau^jN$ maps bijectively and openly onto $V$, and these translates exhaust $r^{-1}V$.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,font=\small]
+\node (w) at (0,0) {$q^{-1}V$};
+\node (n) at (4.1,.8) {$N$};
+\node (t) at (4.1,0) {$\tau N$};
+\node (l) at (4.1,-.95) {$\tau^{m-1}N$};
+\node at (4.1,-.43) {$\vdots$};
+\node (v) at (9.1,0) {$V$};
+\foreach \i in {n,t,l}{\draw[->,ink] (w)--(\i);\draw[->,sea] (\i)--(v);}
+\node[ink] at (1.6,1.1) {quotient by $H$};
+\node[sea] at (7.5,1.1) {one copy per label};
+\node[rust] at (4.1,1.45) {$Z=W/H$};
+\end{tikzpicture}
+\end{center}
+Each right arrow is a homeomorphism. The left arrows depict the quotient on each preimage, where stabilizers can persist. Give these relatively clopen preimages the respective values $\zeta^j$, where $\zeta=\exp(2\pi i/m)$. This gives a locally constant multiplier
+\begin{equation}\label{beta}
+ \beta:q^{-1}V\to S^1,\qquad \beta(gw)=\zeta^{\bar g}\beta(w),\qquad \bar g=g\bmod H .
+\end{equation}
+The point $x$ may change with $k$. Even this local multiplier is enough if we can arrange for a test to take one constant value off $V$. The fixed test $a$ has no such guarantee.
+
+\lead{The quantifiers.}Read this construction as $\forall k\ \exists x_k,V_k,\beta_k$. In particular, the sets $V_k$ need not be nested. The proof will use only one of them, after the sphere calculation has determined how large to take $k$.
+\source{\orig{32}{OpenAI, pp.~32--33}, Lemma 5.6, (5.4). Diagram for $m\ge4$ with intermediate labels suppressed. The sheets belong to $W/H\to W/G$.}
+
+\topic{GEOMETRY}{How to move the test at a cost in degree}{move}
+Let $F=Y\setminus V$. We need $h|_F=b$ and $h\simeq \Phi_sa$ with $\Phi_s:S^d\to S^d$ of degree $s>0$. Reverse the averaging homotopy. Slide the pinch of \eqref{a} to a ball in $q^{-1}V$, shrinking its radius along a path in connected open $W$. The path image is compact in $W$, so one positive transport radius works and all supports remain in a compact subset of $W$. This homotopy on $W^+$ makes $aq$ constant on $q^{-1}F$ at its endpoint. It need not descend.
+
+\lead{Descend the vanishing.}For our $G$ and an orbit map $r:E\to E/G$ of a compact metrizable $G$-space, each fiber $G/G_x$ is compact zero-dimensional. A finite disjoint clopen refinement glues local lifts, making sections there exact. Bounded-below proper base change therefore gives $Rr_*\underline K=r_*\underline K$ for field coefficients $K$. For $K=\Q$ the unit splits by
+\[
+ \varphi\longmapsto\left(r(x)\mapsto\int_G\varphi(gx)\,dg\right).
+\]
+A locally constant function of $g$ factors through a finite quotient, giving a rational average. Finitely many product neighborhoods covering $G\times\{x\}$ show local constancy in $x$. This retraction respects restrictions. Applying derived sections and natural sheaf--\v Cech comparison gives injective rational pullback. Take $E=q^{-1}F$, a closed invariant subset of $W^+$ with quotient $F$. For the rational orientation class $\gamma$ we get $(a|_F)^*\gamma=0$.
+
+\lead{Convert vanishing into a homotopy.}For $v=a|_F$, take a finite open cover of image diameters below $1/4$. Assign a sample image to each vertex of the nerve. On a simplex the samples lie within $1/4$ of a common unit vector, so normalized barycentric interpolation defines a sphere map. A partition of unity now factors $v$ up to homotopy through the nerve. By the \v Cech direct limit, refine once more so the class vanishes on the finite nerve itself. The two partition maps agree up to simplexwise interpolation after refinement.
+
+For odd $d\ge3$ the telescope of $S^d$ under successive degrees $2,3,\ldots$ has type $K(\Q,d)$ (details in \sect{tel}). Its first sphere detects $\gamma$. The refined map is therefore null in the telescope. The nullhomotopy has bounded height by compactness. Retraction to its last stage makes $\Phi_sv$ null with constant endpoint $b$, with $s$ a finite product of degrees.
+
+Extend this nullhomotopy together with $\Phi_sa$ at time zero by Tietze in $\R^{d+1}$. Normalize near that closed domain. On some $U\times[0,1]$ with $U\supset F$ normalization works throughout. Replace time $t$ by $t\lambda(y)$ with $\lambda=1$ on $F$, zero off $U$. At $y\notin U$ only the original time-zero value is used. The endpoint satisfies
+\[
+ h\simeq \Phi_sa,\qquad h|_F=b,\qquad (hq)^{-1}(S^d\setminus\{b\})\subset q^{-1}V.
+\]
+Here $s$ can depend on $V$ and therefore on $k$.
+\source{\orig{30}{OpenAI, pp.~30--34}, Lemmas 5.4, 5.5, 5.7 and Proposition 5.8, (5.2)--(5.3). No cofibration assumption on $F\subset Y$.}
+
+\topic{WITT GROUPS}{What the invariant remembers}{forms}
+For a map with finitely many oriented sheets, the sum of the local signs is the signature of a diagonal form with entries $\pm1$. For a continuous map the fibers may have complicated cohomology. We keep the entire derived direct image with its pairing. Nonsingular forms then add, and a form with a lagrangian counts as zero. On a small ball of ordinary sheets this recovers the signed count.
+
+\lead{A finiteness condition on sources.}Test spaces $X$ are finite polyhedra up to homeomorphism, their open sets and finite products of these, including points. They are locally compact, finite-dimensional, separable and metrizable. In $D^b(\operatorname{Sh}_{\R}X)$ take the full triangulated category $\T^0(X)$ generated by
+\[
+ Rf_*\one_B,\qquad B\text{ a compact finite polyhedron},\quad f:B\to X\text{ continuous}.
+\]
+Include isomorphic objects and close under actual direct summands to obtain $\T(X)$. For $\Pe(X)$ impose the same construction using semialgebraic maps in fixed models. On an arbitrary open subset require the composite into the model to be semialgebraic. Morphisms in both categories are ambient derived morphisms. All tensor products are derived over $\R$. Neither finite stalk rank nor preservation of these categories under open restriction is assumed.
+
+\lead{What a class is.}Let $\omega_X$ be the dualizing complex, $\D_X=R\mathcal Hom(-,\omega_X)$ and $\#=\D_{X,r}=[-r]\D_X$. Use cochain shifts and $W_r=W^{-r}$. A degree-$r$ form is a Koszul-symmetric pairing $A\otimes A\to\omega_X[-r]$ whose adjoint $\alpha:A\to\#A$ is invertible. In the triangular Witt group isometries identify forms, orthogonal sum adds them, and a duality-compatible lagrangian triangle
+\[
+ L\xrightarrow{i} A\xrightarrow{(\#i)\alpha}\#L\longrightarrow L[1]
+\]
+makes a form neutral, hence zero. Compatibility includes the last arrow with translated-duality signs. Negating the pairing negates its class. Define
+\[
+ F_r(X)=W_r(\Pe(X))\longrightarrow E_r(X)=W_r(\T(X)).
+\]
+The word \emph{integral} refers to these abelian groups before tensoring with $\Q$. Sheaves still have real coefficients. On an oriented sphere $\omega_{S^d}[-d]\simeq\one_{S^d}$, so multiplication on the constant line gives $u_{F,d}$ and its image $u_d$.
+
+By \sect{cyl}, both theories have covariant, homotopy-invariant maps for allowed maps and homotopies. The smaller theory requires composition to preserve its generators, as for the semialgebraic homotopies below.
+\source{\orig{6}{OpenAI, pp.~6--15}, Definition 2.1, (2.1), (2.9)--(2.10), Theorem 2.9. The orbit space $Y$ need not be a test space.}
+
+\topic{WITT GROUPS}{Why a germ gives an integral class}{germs}
+Write $\B=\Pe$ or $\T$. For $U$ open in $X$, extension by zero identifies $\B(U)$ with the objects whose cohomology vanishes outside some compact subset of $U$. Form the ordinary Verdier quotient and write $Q_r^\B(X,U)=W_r(\B(X)/\B(U))$.
+
+\lead{Cutting off the source.}For $K$ closed in $X$ inside an open $N$, each $A$ built before adjoining summands admits $A'\to A$ invertible near $K$, with $A'$ compactly supported in $N$. Subdivide each simplex until even the closed stars of vertices of simplices meeting $f^{-1}K$ lie in $f^{-1}N$. A piecewise linear function zero on vertices of simplices meeting $f^{-1}K$ and one on the remaining vertices gives $E=\{u<1/2\}$ with $C=\overline E\subset f^{-1}N$. Push forward the constant on $E$ extended by zero. It is built from constants on $C$ and $C\setminus E$, and agrees with the generator off $f(\Delta\setminus E)$. For a cone cut the target first, then the source inside the region of agreement. Extension-by-zero adjunction lifts the arrow there and supplies the map of cones. For a summand supported on a compact $K\subset U$, lift its inclusion through the cutoff of its parent in $U$ by the same adjunction. The old retraction still splits it. This proves the support assertion.
+
+\lead{Translating local maps.}With $K=X\setminus U$ the resulting formula is
+\begin{equation}\label{germ}
+ \Hom_{\B(X)/\B(U)}(A,B)\cong
+ \colim_{N\supset K}\Hom_{D^b(\operatorname{Sh}_{\R}N)}(A|_N,B|_N).
+\end{equation}
+Indeed a germ on $N$ extends after cutoff to a roof $A\leftarrow A'\to B$. The numerator extends by adjunction since the new source is compactly supported in $N$. The cone of the left arrow vanishes near $K$ and is compactly supported in $U$. A zero germ gives a zero numerator after cutoff. For summands precompose by the retraction and then recover by inclusion. This also tests equality of roofs since their denominators become invertible near $K$.
+
+\lead{The integral lift.}Balmer--Walter localization (\sect{witt}) gives the natural exact row
+\begin{equation}\label{loc}
+ W_r(\B(U))\to W_r(\B(X))\to Q_r^\B(X,U)\to W_{r-1}(\B(U))\to W_{r-1}(\B(X)).
+\end{equation}
+For nonempty contractible $U$ and odd $d$, $E_d(U)=0$ by \sect{bound}. For $i:U\hookrightarrow X$, projection to a point satisfies $(p_X)_*i_*=(p_U)_*$. The latter is an isomorphism by contractibility. Thus $((p_U)_*)^{-1}(p_X)_*$ is a left inverse to the last arrow of \eqref{loc} at $r=d$, even when $d\equiv1\bmod4$ and $E_{d-1}(U)=\Z$. Hence
+\begin{equation}\label{lift}
+ \ell_U:E_d(X)\xrightarrow{\sim} Q_d^\T(X,U)\quad\text{integrally}.
+\end{equation}
+\source{\orig{16}{OpenAI, pp.~16--19, 27}, Lemma 3.1, Proposition 3.2, Theorems 3.3--3.4 and Proposition 4.9. Compare (3.1)--(3.2), (4.2).}
+
+\topic{THE LATTICE}{A single bound in every degree}{bound}
+At a point either category consists of bounded complexes of finite-dimensional real vector spaces. Split into cohomology. Terms in degrees $i$ and $r-i$ cancel as a hyperbolic pair when distinct. For $r=2l$ the middle form has symmetry $(-1)^l$. Alternating forms are hyperbolic, and symmetric forms are classified in the Witt group by signature. A lagrangian triangle gives a self-perpendicular image in the middle degree. Thus each theory $G=F,E$ has $G_r(\pt)=\Z$ for $4\mid r$ and zero otherwise. On $S^0$ take two copies, with projection given by addition.
+
+\lead{The comparison to be proved.}For each $j\ge0$, one number $2^{e_j}$ kills both kernel and cokernel of $F_r(S^j)\to E_r(S^j)$ for \emph{every} integer $r$. Start with $e_0=0$. For $j\ge1$ in $X=S^j$ use complements $U,V$ of opposite poles and $I=U\cap V$. The two opens contract semialgebraically and $I\simeq S^{j-1}$ semialgebraically, including the two components when $j=1$.
+
+For an open cover, extension from $V$ gives a fully faithful functor of quotients by \eqref{germ}, since neighborhoods of $X\setminus U$ inside $V$ are cofinal. It has dense image. Cutoff in $V$ realizes every object before summands, so each remaining object is a summand of one in the image. Dense doubling (\sect{double}) kills both defects of the horizontal maps below by $2$.
+\begin{center}
+\begin{tikzpicture}[>=Stealth,x=1cm,y=1cm]
+\node (a) at (0,0) {$Q_r^\Pe(V,I)$};\node (b) at (6.3,0) {$Q_r^\Pe(X,U)$};
+\node (c) at (0,-1.55) {$Q_r^\T(V,I)$};\node (d) at (6.3,-1.55) {$Q_r^\T(X,U)$};
+\draw[->,sea] (a)--node[above,font=\small]{induced by dense functor} (b);
+\draw[->,sea] (c)--node[below,font=\small]{induced by dense functor} (d);
+\draw[->,ink] (a)--node[left] {$2^{3e}$} (c);
+\draw[->,ink] (b)--node[right] {$2^{3e+2}$} (d);
+\end{tikzpicture}
+\end{center}
+Here labels bound kernel and cokernel, with $e=e_{j-1}$. In \eqref{loc} for $(V,I)$ all four outer comparisons have bound $2^e$. The five-term chase cubes it. Crossing the square costs a factor four. Center the next row on $G_r(X)$, with outer terms $Q_{r+1}(X,U),G_r(U),Q_r(X,U),G_{r-1}(U)$. Cubing again gives
+\begin{equation}\label{exp}
+ e_j=9e_{j-1}+6,\qquad e_j=3(9^j-1)/4 .
+\end{equation}
+The shift to $r+1$ explains why induction in only one degree would fail. The horizontal functors are fully faithful, but this does not imply injectivity of the induced group maps. The doubling argument controls their kernels as well as their cokernels.
+\source{\orig{19}{OpenAI, pp.~19--23}, Proposition 3.5 through Remark 4.4. The arrows in the square are induced by functors. The labels give annihilators of their defects.}
+
+\topic{THE LATTICE}{Why the unit of measurement is integral}{sig}
+Write $\widetilde G_r$ for the kernel of projection to a point. A point inclusion supplies a section. For the pole cover, $G_r(U)\to G_r(X)$ includes the point summand, whereas $G_r(I)\to G_r(V)$ surjects onto it. Exactness in adjacent degrees gives
+\[
+ Q_r^\B(X,U)\simeq\widetilde G_r(X),\qquad Q_r^\B(V,I)\simeq\widetilde G_{r-1}(I).
+\]
+The horizontal comparisons in \sect{bound} are rational isomorphisms. Inducting from the kernel of addition on $S^0$ therefore gives
+\[
+ G_r(S^j)\otimes\Q\simeq (G_r(\pt)\oplus G_{r-j}(\pt))\otimes\Q .
+\]
+For $r=j=d$ odd there is one rational dimension. Which fractions occur? Rationalization alone cannot answer this. The inclusion $\Z\subset\Z[1/2]$ becomes an isomorphism over $\Q$ despite unbounded powers of two in denominators.
+
+\lead{Choose the ball after choosing the relation.}For finitely many semialgebraic generators, Hardt triviality and finite triangulation of compact semialgebraic fibers give finite-rank local systems of cohomology on a common dense open set. Kernels and cokernels remain local systems. On small balls higher Ext between finite constant sheaves vanishes by ordinary ball cohomology. Thus extensions split locally, as do truncation triangles. Finite cones and summands retain the property, even with arbitrary derived arrows.
+
+Include every object of a given finite Witt relation before selecting such an oriented ball. There $\omega[-d]$ becomes the constant line, so ordinary signature on $H^0$ respects the relation. Indeed if $\ell:H^0(L)\to H^0(A)$ is a lagrangian arrow on a stalk with form $b$, then exactness gives $\im\ell=\ker(\ell^*b)=(\im\ell)^\perp$. The orientation line has signature one, hence is nontorsion. If $\bar x=(a/b')\overline u_{F,d}$, clear the denominator and then torsion to get $\nu b'x=\nu a u_{F,d}$ for some $\nu>0$. On a ball for this equality, $\nu b'\operatorname{sign}(x)=\nu a$. Thus the image of $F_d$ is exactly $\Z\overline u_{F,d}$. No global choice of generic stalk was needed.
+
+\lead{Transfer and degree.}Set $L_d=2^{e_d}$. Every $L_dx$ for $x\in E_d(S^d)$ lifts to $F_d(S^d)$ by \sect{bound}, proving \eqref{lattice}. A sphere self-map of degree $s$ has a simplicial approximation in finite semialgebraic models, homotopic in the continuous theory. Over a ball inside a top simplex each noncollapsed sheet contributes its orientation sign by the duality trace, and distinct sheets pair to zero. Choose the relation ball inside this ball. Its signature is the sum of local degrees, namely $s$. Hence the map on the $F$-line multiplies by $s$. Naturality transfers this to the $E$-line. In the continuous theory homotopy invariance returns this calculation to the original map.
+\source{\orig{23}{OpenAI, pp.~23--27}, Propositions 4.5--4.6, Theorem 4.7, (4.1), Proposition 4.8 (sphere case). No triangulation of the original manifold is used.}
+
+\topic{CHARACTERS}{Orthogonality away from one point}{chars}
+For a continuous map $t:Y\to X$ to a compact test space, suppose $b_t=t(y_\infty)$ has a basis of contractible open neighborhoods. Put $X^\circ=X\setminus\{b_t\}$. Use the real plane $\C$ with $B(z,w)=\operatorname{Re}(z\overline w)$ and push its orientation pairing along
+\[
+ f_t=tqc:S^d\to X,\qquad A_t=Rf_{t*}\underline{\C}_{S^d},\qquad
+ \alpha_t:A_t\xrightarrow{\sim}\D_{X,d}A_t .
+\]
+The underlying object is the sum of two real generators. Over $X^\circ$ the source lies entirely in the oriented manifold $W$, where $c$ is the identity. The restricted map is proper by base change. Thus, with $\HH=q_*\underline\C_{W^+}$, composition and \sect{move} identify
+\begin{equation}\label{punct}
+ A_t|_{X^\circ}\simeq(Rt_*\HH)|_{X^\circ}.
+\end{equation}
+The pairing comes from the restricted manifold map. We never put a dualizing theory on the orbit space.
+
+\lead{From characters to sheaves.}Write $\Lambda=\bigcup_{j\ge0}\mu_{p^j}$, $Tf(x)=f((-1)x)$ for translation by the inverse generator, and $M_\lambda$ for complex multiplication. Each stalk of $\HH$ consists of locally constant functions on $G/G_x$. After pullback to $G$ each function factors through some finite cyclic quotient by compactness. The translation operator there has square-free annihilator $z^{p^j}-1$, so stalkwise decomposition yields
+\[
+ \HH=\bigoplus_{\lambda\in\Lambda}\HH_\lambda,\qquad
+ \HH_\lambda=\ker(T-M_\lambda).
+\]
+For $D\subset\Lambda$ let $B_D$ be the corresponding subsum pushed by $Rt_*$ and restricted to $X^\circ$. It is a bounded retract of \eqref{punct}. It is also a derived coproduct of the individual images, by compact fibers (\sect{tel}). A section on a noncompact open need not involve finitely many characters globally.
+
+\lead{Why the real pairing separates them.}Orientation preservation and proper duality give $T^\dagger=T^{-1}$. The plane form gives $M_\lambda^\dagger=M_{\lambda^{-1}}$ for unit scalars. For $\lambda\notin E$, $T-M_\lambda$ kills $B_{\{\lambda\}}$ while its adjoint on $B_E$ has inverse given before pushforward on the $\mu$ component by $(\mu^{-1}-\lambda^{-1})^{-1}$. Indeed, for the inclusions $i_\lambda,i_E$ and the adjoint restricted to $B_E$ denoted $R_E$, we have
+\[
+ 0=(\#i_E)\alpha_t(T-M_\lambda)i_\lambda
+   =(\#R_E)(\#i_E)\alpha_t i_\lambda .
+\]
+Invertibility forces the cross term to vanish, even for $\mu=\overline\lambda\ne\lambda$. The coproduct property extends this to disjoint subsums. Every finite partition therefore gives self-adjoint projectors.
+\source{\orig{34}{OpenAI, pp.~34--37}, Remark 5.9 and Lemmas 6.1--6.2, (6.1)--(6.5). All retracts here are in ambient derived categories.}
+
+\topic{CHARACTERS}{Counting a part without taking its image}{twist}
+Fix a finite partition $\Lambda=\coprod_{i=0}^{m-1}D_i$. Choose a contractible open $U\ni b_t$. Since $X^\circ$ contains $X\setminus U$, formula \eqref{germ} turns the punctured projectors into endomorphisms of $A=A_t$ in $\T(X)/\T(U)$. There we know
+\[
+ e_i^\dagger=e_i,\qquad e_ie_j=\delta_{ij}e_i,\qquad\sum_i e_i=1 .
+\]
+These identities need not provide an image object in this quotient. They give a self-adjoint involution $R_i=2e_i-1$, since $R_i^2=4e_i^2-4e_i+1=1$. Write $\alpha=\alpha_t$. Symmetry and invertibility give a new form on $A$, and \eqref{lift} defines one integral class by
+\begin{equation}\label{tw}
+ \ell_U z_i(t)=[A,\alpha]+[A,\alpha R_i] .
+\end{equation}
+For two choices take a smaller contractible neighborhood in their intersection. The quotient maps from the smaller choice preserve the germs, and injectivity of both localization maps proves independence of $U$.
+
+\lead{Model when a splitting exists.}If $A$ decomposes orthogonally into the selected part and its complement, $R_i$ acts as $+1$ and $-1$ respectively. The complement cancels in \eqref{tw} and the selected form occurs twice. To prove the sum formula without this assumption we can permute copies of $A$.
+
+\lead{The actual matrix argument.}On $A^{\oplus m}$ let $P_j$ exchange positions $0,j$ and $E_j$ put $e_j$ in every diagonal position. Set
+\[
+ S=\sum_j E_jP_j,\qquad Q_0=\operatorname{diag}(1,-1,\ldots,-1).
+\]
+The $E_j$ commute with every permutation. Orthogonality of the idempotents gives $S^\dagger=S$ and $S^2=1$. Consequently
+\[
+ S^\dagger Q_0 S=\sum_j E_jP_jQ_0P_j
+ =\operatorname{diag}(R_0,\ldots,R_{m-1}).
+\]
+Indeed the entry at $i$ is $e_i-\sum_{j\ne i}e_j$. Thus the twisted forms sum to $(2-m)[A,\alpha]$. Add the $m$ unchanged copies in \eqref{tw} and use injectivity to obtain
+\begin{equation}\label{twos}
+ \sum_i z_i(t)=2[A_t,\alpha_t]\quad\text{in } E_d(X).
+\end{equation}
+The second factor of two, from the real plane, enters only when evaluating the total.
+\source{\orig{37}{OpenAI, pp.~37--38}, Definition 6.3, Proposition 6.4, (6.6)--(6.8). The model motivates the construction. Only the matrix identity is used in the quotient.}
+
+\topic{CHARACTERS}{When the puncture moves}{cov}
+To compare $a$ and $h$ we need functoriality for a \emph{fixed} partition. There are two issues. A pushforward must carry a germ to the correct germ, and the value $t(y_\infty)$ can change during a homotopy.
+
+\lead{Pushforward of a germ.}Let $g:X\to X'$ be a map of compact tests with the same neighborhood condition at $g(b_t)$. Choose contractible neighborhoods $U',U$ with $g(U)\subset U'$. Compact supports then give a functor on the quotients commuting with \eqref{lift}. Proper composition identifies the total forms. To compare the projectors choose a roof for $e_i$ that agrees with the character description on a neighborhood $N\subset X^\circ$ of $X\setminus U$, with denominator invertible there. Put
+\[
+ N'=X'\setminus g(X\setminus N).
+\]
+It is open by compactness. Since $X\setminus N\subset U$, the set $N'$ contains $X'\setminus U'$. It omits $g(b_t)$ and satisfies $g^{-1}N'\subset N$. Thus every point used to compute the pushed roof over $N'$ lies where the character description is valid. Open base change and composition in \eqref{punct} give exactly the projector for $gt$ on this neighborhood. By \eqref{germ} the quotient endomorphisms agree. Apply \eqref{tw} and the integral isomorphisms to obtain
+\begin{equation}\label{covariance}
+ g_*z_i(t)=z_i(gt).
+\end{equation}
+
+\lead{A compact target for two nearby tests.}For a homotopy $Y\times[0,1]\to S^d$, compactness gives a finite subdivision such that consecutive slices $t_0,t_1$ form a single test $t=(t_0,t_1)$ into
+\[
+ C_d=\{(x_0,x_1)\in S^d\times S^d:\langle x_0,x_1\rangle\ge0\}.
+\]
+This compact semialgebraic space is triangulable. On the zero level the derivative in the second variable along $x_0$ equals one. Thus even the boundary has half-ball charts and a contractible open neighborhood basis. The form still has degree $d$ on this $2d$-dimensional target.
+
+The projections are homotopic by normalizing $(1-u)x_0+ux_1$, whose squared norm is at least $(1-u)^2+u^2\ge1/2$. Covariance and the cylinder equality of \sect{cyl} now give
+\[
+ z_i(t_0)=\pi_{0*}z_i(t)=\pi_{1*}z_i(t)=z_i(t_1).
+\]
+Iterate along the subdivision. This argument needs no common puncture and no test-space hypothesis on the domain $Y$.
+\source{\orig{38}{OpenAI, pp.~38--39}, Propositions 6.5--6.6, (6.9)--(6.11). The cylinder theorem applies to the projections from $C_d$.}
+
+\topic{ASSEMBLY}{Equal parts and the contradiction}{end}
+Fix $d$ and $L_d$ as in \sect{sig}. Choose $k\ge1$ with $m=p^k>4L_d$ and take $V,\beta,\zeta$ from \sect{sheets}. Choose one representative in each coset of $\mu_m$ in $\Lambda$, forming $D_0$. Use $D_i=\zeta^iD_0$ for both tests. In particular $z_i(a)$ are already integral classes, independently of any choice of $s$.
+
+\lead{Equality for the concentrated test.}Take $h\simeq \Phi_sa$ from \sect{move}, constant at $b$ on $Y\setminus V$. The source over $S^d\setminus\{b\}$ lies in $q^{-1}V$. Since $y_\infty\notin V$, the puncture is $h(y_\infty)=b$. On that inverse image multiplication by $\beta$ is an isometry of the constant coefficient plane, since $\beta$ is locally constant of unit modulus. Our inverse-translation convention gives
+\[
+ T M_\beta=M_{\zeta^{-1}}M_\beta T .
+\]
+The eigenvalue $\lambda$ moves to $\zeta^{-1}\lambda$, hence part $i$ moves to $i-1$ modulo $m$. Proper pushforward preserves the isometry. By \eqref{germ} it and its inverse give germs conjugating the projectors and therefore the twists. Equation \eqref{tw} gives $z_i(h)=z_{i-1}(h)$ integrally.
+
+\lead{Equality for the fixed test.}By \sect{cov},
+\[
+ \Phi_{s*}z_i(a)=z_i(\Phi_sa)=z_i(h)=z_j(h)=\Phi_{s*}z_j(a).
+\]
+Only now tensor with $\Q$. By \sect{sig}, $s(\bz_i(a)-\bz_j(a))=0$ on a rational line. Cancel $s>0$ there. No injectivity on torsion is needed, and $s$ can be divisible by arbitrarily large powers of $p$. The bound in \eqref{lattice} applies to the original $z_i(a)$.
+
+\lead{The normalization.}In the orthonormal basis $1,\mathrm i$ the real coefficient plane is two positive lines. By \eqref{twos} and $\deg(aqc)=1$,
+\[
+ \sum_i\bz_i(a)=2\,\overline{[A_a,\alpha_a]}
+ =2\cdot2\,(aqc)_*\bu=4\bu .
+\]
+Each part is $(4/m)\bu$. Equation \eqref{lattice} forces $4L_d/m\in\Z$ although $0<4L_d/m<1$, including at $p=2$.
+
+\lead{Return to the theorem.}Thus any such $\Zp$-action has nonzero closed kernel, hence factors through a finite quotient by \sect{chart}. The classical Hilbert--Smith reduction supplies a topologically embedded $\Zp$ for some prime in any non-Lie counterexample to the opening theorem. Restricting the action preserves faithfulness and joint continuity. This contradicts $p$-adic exclusion and proves the theorem subject to Appendix~\ref{ledger}.\qed
+\source{\orig{39}{OpenAI, pp.~39--40}, (6.12), Proposition 6.7, Theorem 6.8 and proofs of Theorems 1.2 and 1.1. For the imported reduction see \href{https://arxiv.org/pdf/1112.2324v3}{Pardon, introduction, p.~1}.}
+
+\topic{EXTENSION}{Removing both countability assumptions}{gen}
+\lead{Unrestricted theorem.}Suppose a locally compact topological group $G$ acts faithfully and jointly continuously on a nonempty connected Hausdorff space $M$ locally homeomorphic to $\R^n$, $0\le n<\infty$. Then $G$ is topologically isomorphic as a group to a Hausdorff finite-dimensional real-analytic Lie group. There is no bound on the number of connected components.
+
+This agrees with \href{\bridge/HSPalomarChallenge.lean}{Perna's formal target}. The only input used here from OpenAI's argument is the second-countable $p$-adic exclusion in \sect{end}. The formal proof uses a different input (\sect{corres}).
+
+\lead{Start locally.}The orbit evaluations give a continuous injection $G\to M^M$ with the product topology. Thus $G$ is Hausdorff. If $n=0$, connectedness makes $M$ a singleton, so $G$ is trivial. Assume $n>0$. Translate and rescale a chart so its image contains the closed ball of radius four. Write $B_r$ for the open coordinate ball and $\psi$ for the chart. By joint continuity and compactness of $\overline B_3$, there is an identity neighborhood $U$ such that
+\begin{equation}\label{control}
+ g\overline B_3\subset\operatorname{dom}\psi,\qquad
+ \|\psi(gy)-\psi(y)\|<1/10\quad(g\in U,\ y\in\overline B_3).
+\end{equation}
+Use Euclidean norm here. The numerical margin is convenient and has no intrinsic significance. Take an open identity neighborhood $V$ with compact closure in $U$. For any subgroup $H\subset V$, its closure $K$ is a compact subgroup in $U$. We will show that $K$ fixes an arbitrary $x\in M$.
+
+\lead{Construct a second-countable open set.}Choose a connected open $\sigma$-compact set $A$ containing $\overline B_4\cup Kx$. Indeed finitely many relatively compact coordinate balls cover this compact set. Join their centers to $x$ by paths, possible by connectedness and local path connectedness. Cover the paths by finitely many more such balls meeting the paths. The paths and the first balls form a connected set meeting each added ball. The resulting finite union is connected and $\sigma$-compact since each coordinate ball is.
+
+Now $W=KA$ is open, invariant and connected since every translate of $A$ contains $Kx$. It is $\sigma$-compact as the continuous image of $K\times A$. Cover each compact piece by finitely many chart domains contained in $W$. Their countable collection of countable bases gives a countable base for $W$.
+\source{Extension after U.~Perna's AI-assisted bridge, commit \texttt{20a5027}. See \br{NoSmallSubgroups}{NoSmallSubgroups}, \br{CompactAction}{CompactAction} and \br{InvariantHull}{InvariantHull}. The notation $W$ is local to this extension.}
+
+\topic{EXTENSION}{The effective quotient and the Lie conclusion}{gen2}
+Let $N=\{g\in K:g|_W=\id\}$. This closed normal subgroup gives a compact Hausdorff quotient $Q=K/N$. Its faithful action on $W$ is jointly continuous because the quotient map $K\to Q$ is open and remains a quotient map after product with $W$. For a countable dense $D\subset W$, evaluation gives
+\[
+ Q\longrightarrow W^D,\qquad g\longmapsto (gy)_{y\in D}.
+\]
+It is injective by continuity and Hausdorffness, hence an embedding by compactness. Thus $Q$ is second countable. This reasoning requires no countability of $K$.
+
+\lead{Eliminate the finite-order case uniformly in $x$.}If $Q$ has torsion, take $P\le Q$ of prime order. Every power of a generator acts on $\overline B_3\subset W$ through some element of $K\subset U$. Thus \eqref{control} holds for each power. The lifts need not have finite order. In coordinates the invariant open set $PB_{3/2}$ contains the closed unit ball and lies in $B_2$. Each point in it moves by less than $1/10$ under every power. The local part of Newman's theorem (\pard) now forces a neighborhood of the origin to be fixed. The periodic identity theorem extends this to connected $W$, contradicting faithfulness. This uses one chart bound chosen before $x$, so no metric on all of $M$ is needed.
+
+\lead{Eliminate the remaining case.}By \tao, a nontrivial compact first-countable group without torsion contains a topological copy of some $\Zp$. To see why, pass to the closure of a nontrivial cyclic subgroup and use Peter--Weyl to write it as a countable inverse limit of compact abelian Lie groups with surjective bonding maps. Lift a point of prime order $p$ at a nontrivial stage successively to points of $p$-power order. In the preimage of its finite cyclic subgroup the desired fiber is open, so density of torsion gives a finite-order lift. For old order $p^a$ and lift order $p^b c$ with $p\nmid c$, raise to a multiple of $c$ congruent to $1\bmod p^a$. Bounded orders give a nonidentity torsion element in the limit. Otherwise the cyclic subgroups, with these generators, have reduction maps and unbounded $p$-power orders. Their limit is $\Zp$ and embeds as a compact subgroup of $Q$. Its action on $W$ is faithful, contradicting \sect{end}.
+
+So $Q=1$ and $K$ fixes $x$. Vary $x$ to get $K=1$ by faithfulness. Thus $V$ contains no nontrivial subgroup. By Gleason--Yamabe there is an open Lie subgroup, since the compact normal subgroup inside $V$ must vanish. The identity component of the open Lie subgroup equals $G^0$ since that subgroup is also closed. Thus $G^0$ is open and normal. Translate its analytic charts to all cosets. Conjugation restricts to continuous automorphisms of that component, hence is analytic there, so multiplication and inversion are analytic in these charts. This proves the theorem.\qed
+\source{\br{EffectiveQuotient}{EffectiveQuotient}, \br{ChartSmallTorsion}{ChartSmallTorsion}, \br{CompactElimination}{CompactElimination}. For the group input see \gy. Appendix~\ref{corres} records scope, credit and the $p$-adic corollary.}
+
+\topic{STUDENT ROUTE}{Why rational agreement is too weak}{student}
+This second route assumes linear algebra, group actions and the degree of a sphere map. It explains what the sheaf arguments have to deliver. The theorem and its assumptions are those on the first page.
+
+\lead{Try to divide four.}In $\frac18\Z$ there can be $32$ equal pieces of total weight four. Each is $1/8$. Can there be $64$? Each would weigh $1/16$, which is outside this group. In $\Z[1/2]$, however, $4/2^k$ is allowed for every $k$. After tensoring with $\Q$, even $\Z\hookrightarrow\Z[1/2]$ becomes an isomorphism. The cokernel before tensoring contains $1/2^k+\Z$ of order $2^k$. No single power of two kills it. This explains why \sect{bound} needs a uniform exponent, especially for $p=2$.
+
+\lead{See a part without choosing a basis for it.}Take the Euclidean form on $\R^3$ and $e=\operatorname{diag}(1,0,0)$. Its twist has matrix $2e-1=\operatorname{diag}(1,-1,-1)$. The two signatures sum to $3+(-1)=2$, twice the signature of the selected line. In \sect{twist} the formula survives even where one cannot produce that line as an object. The matrix calculation there replaces the drawing of separate subspaces.
+
+\lead{Why two maps?}The pinch gives control of the total via its degree. Its average gives $a$. The sheet labels give control of equality, but they are only available on $V$. The map $h$ arranges for the part of the source that matters away from one value to lie over $V$. The multiplier $s$ cancels in the \emph{equality} in \sect{end}. If we kept only the total for $h$, we would be dividing $4s$, which could be arbitrarily divisible.
+
+\lead{Where the model stops.}The orbit labels live on an open set. One cannot assign a single globally defined subspace to each label by the matrix example. The sheaf records how the character spaces vary, including the disappearance of some characters on orbits with stabilizers. The quotient in \sect{germs} keeps just enough of each projection to twist the form on the whole object.
+
+\lead{Exercise.}Suppose a different problem gives weights in $\tfrac1{12}\Z$ with total six, and only tells you that multiplication by $s_k=3^k$ makes the $3^k$ weights equal in $\Q$. What is the first impossible positive $k$? What if only the multiplied weights are known to lie in the lattice?
+
+\medskip
+{\color{sea}\hrule}\medskip
+\lead{Solution.}The original weights are equal over $\Q$, so $3^k$ must divide $72=2^3\cdot3^2$. The first failure is $k=3$. At $k=2$ each weight is $2/3=8/12$, confirming the boundary. Under the weaker condition take every weight to be $6/3^k$. Each multiplied weight is six for every $k$. There is then no contradiction.
+\source{Explanatory models and exercise added for this exposition. For the actual arithmetic see \orig{23}{OpenAI, Remark 4.4, p.~23} and \orig{40}{Theorem 6.8, p.~40}.}
+
+\appendix
+\topic{APPENDIX}{Compact supports, duality and the cylinder}{cyl}
+\lead{Where the formalism applies.}Embed a test space as a locally closed subset of some $\R^N$. Fibers of a map to a Hausdorff space remain locally closed there. Exact extension by zero and the bound for compactly supported cohomology on $\R^N$ give a common upper bound $N$ on fiber cohomology with compact supports. This supplies finite $c$-soft dimension for the sheaf formalism invoked in \sect{ledger}. No such assertion is used for $Y$.
+
+\lead{Reflexivity on generators.}Filtering a finite polyhedron by skeleta and using the triangle for a simplex and its boundary reduces generation to closed simplices. For $j:\Delta^\circ\hookrightarrow\Delta$ and $\dim\Delta=l$, 
+\[
+ \D_\Delta\one_\Delta\simeq j_!\one_{\Delta^\circ}[l],\qquad
+ \D_\Delta^2\one_\Delta\simeq Rj_*\one_{\Delta^\circ}.
+\]
+An interior ball has compactly supported cohomology in degree $l$. A relative half-ball retaining its flat face has zero compactly supported cohomology. This gives the first formula. For the second, the canonical unit is invertible since small neighborhoods meet the interior in contractible nonempty sets. Proper duality carries this biduality map to the generator by evaluation and trace. The boundary triangle generates its dual. Triangles and summands extend both assertions.
+
+Each finite construction vanishes off a compact set, as does its dual by open restriction. For any allowed $g$, $Rg_!=Rg_*$ on these objects, by factoring through the compact support. Composition preserves generators. Cup product followed by $Rg_!$ of the pairing and the trace on $\omega$ pushes forms coherently, even for nonproper $g$.
+
+\lead{Why the two endpoint signs differ.}Write $i_t:X\to I\times X$ for the endpoint inclusions. On $I=[0,1]$ let $J$ be the open-interval constant extended by zero, $H=\one_I$ and $P$ the two endpoint skyscrapers together. In $J\to H\to P\to J[1]$ the first arrow is symmetric for $\D_{I,1}$ and the cohomology boundary is $(x_0,x_1)\mapsto x_1-x_0$. Form its external product with $\alpha$ of degree $r$. For the interval generators the product comparison identifies $\D_{I,1}J\boxtimes\D_{X,r}A$ with $\D_{I\times X,r+1}(J\boxtimes A)$. This gives a symmetric morphism of degree $r+1$, with no requirement of invertibility. The symmetric-cone lemma gives a neutral form of degree $r$ on $P\boxtimes A$. Disjoint supports kill cross terms. The dual boundary fixes the diagonal signs, since $H\to P$ restricts to the identity at each end. With the source normalization the matrix is
+\[
+ (-1)^r\operatorname{diag}((i_0)_*\alpha,-(i_1)_*\alpha).
+\]
+Thus the endpoint classes coincide. Push along the homotopy. Supports stay in $I$ times a compact set even when the homotopy is nonproper.
+\source{\orig{7}{OpenAI, pp.~7--15}, Lemma 2.2 through Theorem 2.9 and \orig{41}{pp.~41--43}, (A.6)--(A.8). See \sect{prod}--\sect{cone} for the product and signs.}
+
+\topic{APPENDIX}{The two integral estimates}{double}
+\lead{Dense doubling.}Let $\mathcal A\subset\mathcal C$ be full, replete, triangulated, stable under duality and dense in the summand sense of \sect{bound}. For $y\oplus z\in\mathcal A$ the cone of $0_y\oplus1_z$ puts $y\oplus y[1]$ in $\mathcal A$. For a form $q$ on $x$ in $\mathcal C$, define
+\[
+ D(q)=q\perp q\perp H(x[1]),
+\]
+where $H(v)$ is the hyperbolic form on $v\oplus\#v$. Since $\#x\simeq x$, the underlying object rearranges as $(x\oplus x[1])\oplus(x\oplus x[-1])$ and belongs to $\mathcal A$. This respects isometries and sums.
+
+Suppose $a:l\to x$ is a lagrangian. Add $H(l\oplus l[1])$, already neutral in $\mathcal A$. By taking the two given lagrangians and choosing the indicated halves of the three hyperbolic pieces, the enlarged form has lagrangian
+\[
+ L=l\oplus l\oplus x[1]\oplus\#l\oplus l[1].
+\]
+To see it in $\mathcal A$, take the cone of $a\oplus0:l\oplus l[1]\to x\oplus x[1]$. It is $\#l\oplus x[1]\oplus l[2]$. Add $l\oplus l[1]$ and remove $l[1]\oplus l[2]$ by taking the cone of its split inclusion between known objects. The remainder is $\#l\oplus x[1]\oplus l$. Adding another $l\oplus l[1]$ gives $L$. Fullness now places its entire lagrangian diagram in $\mathcal A$. Therefore $D$ descends, and both composites with inclusion are doubling. This bounds both defects without closing the quotient under summands.
+
+\lead{The chases.}Take parallel five-term exact rows with arrows $a_i,b_i$ and comparisons $f_i:A_i\to B_i$. Let $q$ kill the four outer kernels and cokernels. If $f_3x=0$, lift $qx=a_2v$, then $f_2v=b_1w$ and $qw=f_1z$. Now $qv-a_1z\in\ker f_2$, giving $q^3x=0$. For $y\in B_3$ take $f_4v=q b_3y$. Since $a_4v\in\ker f_5$, write $qv=a_3w$. Then $q^2y-f_3w=b_2z$ and $qz=f_2t$, giving $q^3y=f_3(qw+a_2t)$.
+
+In the square of \sect{bound} call the horizontal arrows $i,j$ and the vertical ones $f,g$. If $gx'=0$, lift $2x'=ix$. Then $jfx=0$, hence $f(2x)=0$ and $2qx=0$ for the left bound $q$. Thus $4qx'=0$. For the cokernel lift $2y'=jy$, then $qy=fx$, giving $2qy'=gix$. The common bound $4q$ follows.
+
+\lead{Check the recurrence.}With $q_0=1$ at the zero-sphere the new bound is $(4q_{j-1}^3)^3=2^6 q_{j-1}^9$. Thus $e_1=6$, $e_2=60$ and $e_3=546$. At $d=3$ and $p=2$ the choice $k=549$ would already make $4L_d/2^k=1/2$. The large bound is harmless because faithfulness supplies the required region at every finite level.
+\source{\orig{20}{OpenAI, pp.~20--23}, Theorem 3.6, Corollary 3.7 and Lemma 4.2. Equations (3.4)--(3.6) supply the specific stabilization used here.}
+
+\topic{APPENDIX}{Three uses of compactness}{tel}
+\lead{From sheaves to finite nerves (\sect{move}).}On a compact metrizable space use natural comparison of constant-sheaf cohomology with \v Cech cohomology. To pass from locally constant cochains to nerve cochains, shrink a finite cover with each closure inside its original open. A locally constant value on each compact intersection of the closures has a uniform scale of constancy. Refine to a mesh below the minimum for the finitely many values in question. The pulled-back cochain is now constant on each intersection. Apply this also to primitives, obtaining the comparison on direct limits. For the partition-of-unity map, vertex stars realize the nerve classes in this limit. On refinement the two choices interpolate inside one simplex at each point, since all active open sets contain that point.
+
+\lead{Why the telescope works (\sect{move}).}For odd $d\ge3$ form
+\[
+ \mathcal S=\operatorname{Tel}(S^d\xrightarrow{\Phi_2}S^d
+ \xrightarrow{\Phi_3}S^d\xrightarrow{\Phi_4}\cdots)
+\]
+using based cellular degree maps. Compact spheres and homotopies have bounded height, and each finite telescope retracts to the last stage. Thus homotopy groups are direct limits. Below $d$ they vanish. In degree $d$ the sequence $\Z\xrightarrow{2}\Z\xrightarrow{3}\cdots$ gives $\Q$. Above $d$ invoke Serre's two results. The homotopy groups are finite, and a class killed by $q$ dies on postcomposition by a degree-$2q$ map. Some subsequent product is divisible by $2q$, and degree classifies sphere self-maps, so this composite factors up to homotopy through such a map. This argument avoids assuming linear action of degree on higher homotopy.
+
+The telescope has CW type, hence type $K(\Q,d)$. Hurewicz and universal coefficients identify restriction along its first sphere with $\Hom(\Q,\Q)\to\Hom(\Z,\Q)$, an isomorphism. Choose the class restricting to $\gamma$. Representability on the refined finite complex now gives precisely the nullhomotopy used in \sect{move}.
+
+\lead{Why character sums survive pushforward (\sect{chars}).}On a compact Hausdorff fiber, a section of a sheaf sum has locally finite index support in the sense of using finitely many indices near each point. A finite subcover gives globally finite support. The same holds on closed subsets, so sums of soft sheaves are soft by componentwise extension. Soft resolutions compute cohomology and direct sums are exact. Fiber cohomology thus commutes with the sums in question. Proper base change gives the result on stalks of $Rt_*$. A common lower bound zero permits termwise derived coproducts before open restriction.
+\source{\orig{30}{OpenAI, pp.~30--32, 35}, Lemmas 5.4--5.5 and 6.1. Serre (1951), V, \S3, Prop.~3 and (1953), V, \S1, Cor.~2 to Prop.~1 are invoked as cited there.}
+
+\topic{SOURCE AUDIT}{Findings on the original dependencies}{ledger}
+\lead{What has to be proved.}Three issues govern the integral argument. Biduality must survive direct image, the cylinder must identify endpoint classes in odd degrees, and localization must work before splitting idempotents. The following comparisons use the hypotheses of the pinned manuscript.
+
+{\small\renewcommand{\arraystretch}{1.27}
+\begin{tabular}{@{}p{.26\linewidth}@{\hspace{9pt}}p{.70\linewidth}@{}}
+\toprule
+\textbf{OpenAI heading} & \textbf{Source comparison and finding}\\\midrule
+\orig{6}{2.1--2.5, pp.~6--10}\newline \sect{verd}
+& Schapira's internal duality has the required domains. Reflexivity follows on simplex generators by the unit calculation and passes to finite constructions. Equation \eqref{bi} checks the evaluation square.\\
+\orig{12}{2.7, pp.~12--14}\newline \sect{prod}
+& The product isomorphism requires proof on the chosen objects. The source supplies a reduction to interval and simplex generators. No finite-rank assumption on arbitrary direct images enters.\\
+\orig{11}{2.6, 2.8--2.9}\newline \orig{41}{(A.1)--(A.8)}\newline \sect{signs}--\sect{cone}
+& Balmer's signed diagram checks both exactness signs. The product shift changes both entries at once. The endpoint classes agree also in odd degree. Woolf's cone lemma gives the base sign.\\
+\orig{16}{3.1--3.7, pp.~16--21}\newline \sect{witt}
+& Balmer--Walter Thm.~2.1 applies to the ordinary quotient. The enriched octahedron is inherited. A coherent choice of shifts and transport of the cone diagram justify boundary naturality.\\
+\orig{21}{4.1--4.9, pp.~21--27}\newline \sect{bound}--\sect{sig}, \sect{other}
+& Uniform integral comparison follows from the two chases and dense doubling. The semialgebraic signature uses a common ball for one finite equality. The integral lift uses the split injection in the preceding degree.\\
+\orig{28}{5.1--5.9, pp.~28--34}\newline \sect{other}
+& Newman is applied to periodic maps. Both Serre statements match the odd-sphere use. The degree-$2q$ assertion resolves the possible higher-homotopy issue.\\
+\orig{35}{6.1--6.8, pp.~35--40}\newline \sect{chars}--\sect{end}, \sect{other}
+& Proper base change and exact countable sums justify the character coproduct. Orthogonal twists and the matrix computation give the integral identity. Pardon states the classical reduction.\\
+\bottomrule
+\end{tabular}\par}
+\lead{Scope.}Appendices \ref{verd}--\ref{other} reconstruct the comparisons and calculations used here. The cited theorems remain inputs. The comparison found no missing implication in these three steps. It is an AI-assisted reading of the sources, without an independent referee report or a machine proof of this route.
+\source{Numbers in the left column refer to the original PDF. Section links refer to this edition. The unrestricted extension has its own record in \sect{corres}.}
+
+\topic{SOURCE AUDIT}{Verdier duality on the generated category}{verd}
+\lead{Question.}Why can proper images be reflexive when their stalks can be infinite-dimensional? Algebraic double duality of a stalk would fail in this generality. The comparison needed in OpenAI (2.6) concerns duality of sheaves.
+
+\lead{Check the scope first.}In the 1 October 2023 edition of \sch{210}{Schapira}, (11.3.1) gives composition before the standing finite-dimension hypothesis. For a fiber $Z$ locally closed in $\R^N$, extension by zero along $i:Z\hookrightarrow\R^N$ is exact by factoring through an open and a closed inclusion. Hence
+\[
+ R\Gamma_c(Z,F)=R\Gamma_c(\R^N,i_!F),\qquad H^a_c(Z,F)=0\quad(a>N)
+\]
+by \sch{220}{Lemma 11.7.1}. The same $N$ works on all fibers of a map from the fixed test space. Remark 11.3.3 and Hypothesis 11.4.1 now apply. The right adjoint exists on $D^+$, and \sch{214}{Proposition 11.4.6(b)} uses a bounded first argument and a bounded-below second argument. Substituting $\omega_Y=a_Y^!\R$ and using $f^!\omega_Y=\omega_X$ gives
+\[
+ Rf_*\D_X A\simeq\D_Y Rf_!A.
+\]
+There is no assertion here that every bounded complex has a bounded reflexive dual.
+
+\lead{Check the actual biduality arrow.}For proper $f$ abbreviate $Rf_*=P$ and denote this comparison by $\xi_A:P\D_X A\to\D_Y PA$. For bounded $A,\D_X A,\D_X^2 A$ as on a simplex, the required equality is
+\begin{equation}\label{bi}
+ \D_Y(\xi_A)\eta_{PA}=\xi_{\D_X A}\,P(\eta_A).
+\end{equation}
+Adjoint both sides to pairings $PA\otimes P\D_X A\to\omega_Y$. The left side swaps the factors and uses the pushed evaluation. The right pushes evaluation with its factors already swapped. Cup commutes with the swap by its construction from the projection formula and counit. Both finish with the same trace. Thus \eqref{bi} holds, so three isomorphisms in the square force the fourth.
+
+On a closed simplex the unit is an isomorphism including at boundary points by \sect{cyl}. Triangles and retracts preserve the property. For nonproper $g$ a compact support bound $i:K\hookrightarrow X$ gives $A\simeq i_*i^{-1}A$ on stalks, and $gi$ is proper. The same holds for $\D_XA$. No test-space structure on $K$ is needed.
+
+\lead{Composition.}For compactly supported $A,B$ the cup map into $Rg_!(A\otimes B)$ is adjoint, after comparison with $Rg_*$, to the tensor of the two inverse-image counits. For $hg$ the counit factors through the counits for $h$ and $g$. This proves transitivity of cup. For the other adjunction composition gives
+$\operatorname{Tr}_{hg}=\operatorname{Tr}_h\circ Rh_!(\operatorname{Tr}_g)$.
+These identities identify both pushed pairings, including after a common output shift. Keep $Rg_!$ on $\omega_X$ throughout since its support can be noncompact.
+\source{\orig{8}{OpenAI, Propositions 2.3 and 2.5, (2.4)--(2.8)}. \sch{213}{Schapira, Theorem 11.4.2, Propositions 11.4.3--4 and 11.4.6}. The restriction of duality follows, with the indicated boundedness checks.}
+
+\topic{SOURCE AUDIT}{External products and trace compatibility}{prod}
+\lead{Question.}An abstract isomorphism between two objects need not identify their pairings. We need the particular comparison defined by evaluation. Write $I=[0,1]$ and let $B$ be generated by $H=\one_I$ and the endpoint skyscrapers under shifts, triangles and summands. This includes $J$ from \sect{cyl}. The map at issue is
+\[
+ \mu_{s,r}:\D_{I,s}B\boxtimes\D_{X,r}A\longrightarrow
+       \D_{I\times X,s+r}(B\boxtimes A).
+\]
+Move the second dual factor across the first primal factor. Evaluate both pairs, combine the two shifts and use the product trace. The adjoint of the resulting pairing is $\mu_{s,r}$.
+
+\lead{Why the product trace is the right one.}For locally compact test spaces $Z,X$, define $t_{Z,X}:\omega_Z\boxtimes\omega_X\to\omega_{Z\times X}$ as the adjoint of the tensor of traces to a point under compact-support K\"unneth. For proper $f:Z'\to Z$ the two routes from the pushforward of $\omega_{Z'}\boxtimes\omega_X$ agree. We have
+\[
+ t_{Z,X}(\operatorname{Tr}_f\boxtimes1)
+   =\operatorname{Tr}_{f\times1}\,R(f\times1)_!t_{Z',X}.
+\]
+The usual external-image identification is understood on the left. Under adjunction both sides are $\operatorname{Tr}_{a_{Z'}}\otimes\operatorname{Tr}_{a_X}$ by composition of counits. The same check for the cup maps reduces after inverse image to tensoring the two counits. Thus the comparison obtained after proper pushforward is the pushforward of the comparison. The other factor works by symmetry.
+
+\lead{Why this particular map is invertible.}First remove shifts. For $B=H$ and $A=\one_\Delta$ on a closed simplex, the two sides are the interior orientation sheaf extended by zero on $I\times\Delta$, shifted by $1+\dim\Delta$. On the interior the product evaluates the two local orientation generators to the product orientation. It is an isomorphism there, and both sides vanish on the boundary. For an endpoint skyscraper use proper duality for its closed inclusion. Now use the interval triangle, exactness and summands. For $A=Rf_*\one_\Delta$, the trace check transports the result along $1\times f$. Finite constructions and retracts finish the argument.
+
+The external products stay in the category because $I\times\Delta$ and the endpoint copies are compact polyhedra. This establishes the required comparison without extending it to all ambient complexes.
+\source{\orig{12}{OpenAI, Lemma 2.7, (2.12)--(2.15)}. \sch{210}{Schapira, Theorems 11.3.5--6 and Corollary 11.3.11}. The naturality calculation and the generator test suffice.}
+
+\topic{SOURCE AUDIT}{Which shift changes the sign?}{signs}
+Take $T=[1]$ in cochain notation, $a[j]\in A[j]^{i-j}$ for $a\in A^i$, and $D=\mathcal Hom(-,K)$ with an injective model for the target. For $F\in D(A[j])^n$ use
+\[
+ dF=d_K F-(-1)^n Fd_{A[j]},\qquad
+ \kappa_j(F)(a)=(-1)^{h(j,n)}F(a[j]),\quad h(j,n)=jn-\tfrac{j(j-1)}2.
+\]
+Then $\kappa_j:D(T^j A)\to T^{-j}DA$ is a chain map. Raising $n$ by one adds $j$ in the exponent, and $d_{A[j]}=(-1)^j d_A$. The identity
+\[
+ h(j+k,n)=h(j,n)+h(k,n-j)
+\]
+makes iterated comparisons coherent even for negative shifts.
+
+\lead{Check the unshifted exactness sign.}For $f:A\to B$, take the cone differential $(b,a)\mapsto(db+fa,-da)$. In degree $n$, $\kappa_1$ identifies $(D\Cone f)^n$ with $DB^n\oplus DA^{n-1}$ as graded objects. Its differential is
+\[
+ (x,y)\longmapsto(dx,(Df)x-dy).
+\]
+For projection $\pi$ onto $DB$, the map $\Cone\pi\to DA$ given by $(z,x,y)\mapsto(Df)z+y$ is a chain map. Its section is $y\mapsto(0,0,y)$ and its kernel has differential $(z,x)\mapsto(dz+x,-dx)$, contracted by $(z,x)\mapsto(0,z)$. Consequently the dual triangle has map $Df$ and positive connecting inclusion into $T D\Cone f$. This verifies the base sign $+1$.
+
+\lead{Check the biduality.}The evaluation $\eta_A(a)(F)=(-1)^{i|F|}F(a)$ has two equal signs in $D(\eta_A)\eta_{DA}$, giving the identity. Identify $T^jD$ with Hom into $K[j]$ by shifting the output with no sign. For the double dual, applying $\kappa_j$ contributes $h(j,i+j)=ji+j(j+1)/2$. The new evaluation contributes a further $ji$ relative to the old one. Thus
+\begin{equation}\label{deltas}
+ \eta^{(j)}=(-1)^{j(j+1)/2}\eta,\qquad \delta_j=(-1)^j .
+\end{equation}
+The latter sign comes from translating a triangle $j$ times. Increasing $j$ by one multiplies the biduality by $-\delta_j$. At $j=-r$ this is exactly the convention of \sect{forms}. The orientation form in degree $d$ pairs into a line in degree zero and has positive local sign, also for odd $d$.
+\source{\orig{41}{OpenAI (A.1)--(A.3)}, \bw{4}{Balmer--Walter (8)}, \woo{6}{Woolf, \S2.1}. The cone projection calculation expands the unshifted sign check.}
+
+\topic{SOURCE AUDIT}{From a signed cone to two endpoints}{cone}
+Write $\#$ for a duality of exactness sign $\delta$ and $\eta$ for its biduality. Let $u:L\to\#L$ be symmetric. For its triangle with next arrows $v:\#L\to C$ and $w:C\to TL$, dualize and rotate to get the bottom row
+\[
+\begin{array}{ccccccc}
+ L&\xrightarrow{u}&\#L&\xrightarrow{v}&C&\xrightarrow{w}& TL\\
+ \downarrow{\scriptstyle\delta\eta_L}&&\Vert&&\downarrow{\scriptstyle\psi_0}&&\downarrow{\scriptstyle\delta T\eta_L}\\
+ \#^2L&\xrightarrow{\delta\#u}&\#L&\xrightarrow{-T(\#w)}&T\#C&\xrightarrow{T(\#v)}&T\#^2L .
+\end{array}
+\]
+Symmetry gives the first square. The triangle axiom supplies $\psi_0$. Dualizing the last two squares and using $\#\eta\,\eta_\#=1$ exchanges their roles. Thus $\psi'_0=-\delta T(\#\psi_0)\eta_C$ satisfies the same squares. For example
+$\psi'_0 v=-\delta T(\#\psi_0)\#^2v\,\eta_{\#L}=-T(\#w)$ by the last square. Average the two completions. The average $\psi$ is symmetric by \eqref{deltas} and invertible by the other two vertical isomorphisms. The rotated top triangle gives its lagrangian, so it is neutral. This works even for singular $u$.
+
+\lead{Compute the entries.}Use \sect{cyl} first with $L=J$ and $\#=\D_{I,1}$. The dual of $x_1-x_0$ sends $h$ to $(-h,h)$. Each map $H\to P_i$ to an endpoint is detected on global sections by adjunction. The middle square supplies a minus, giving $\operatorname{diag}(1,-1)$.
+
+For the product with $\alpha$ take $\#=\D_{I\times X,r+1}$. Then $T\#=\D_{I\times X,r}$. The first interval arrow is symmetric since restriction to the interior detects maps $J\to H$ by adjunction. Its exterior product with $\alpha$ is symmetric by Koszul interchange. To read the middle square we must compare suspension before and after the product. Combining shifted outputs $k[p],t[q]$ contributes $q|k|$ to the exponent. Thus dual elements of shifted degrees $l,n$ in \sect{prod}, evaluated on $b\boxtimes a$, contribute $n|b|+r(|b|+l-s)$. Suspending $b$ changes the braiding by $-n$, leaving the output term the same after comparison. The total and first Hom shifts give the difference
+\[
+ (l+n-s-r)-(l-s)-n\equiv r\pmod 2.
+\]
+Both entries therefore acquire $(-1)^r$. Cross terms vanish by disjoint support, and precomposition with $v\boxtimes1$ detects both entries by endpoint restriction. Writing $\alpha_i=(i_i)_*\alpha$, the cone represents
+\[
+ 0=(-1)^r\bigl([\alpha_0]-[\alpha_1]\bigr)\quad\text{in } W_r .
+\]
+This is the required equality in every degree. Reversing the interval orientation would change both signs.
+\source{\orig{11}{OpenAI 2.6}, \orig{14}{2.8} and \orig{42}{(A.4)--(A.8)}. \bal{6}{Balmer, author version, Thm.~1.6 and proof 1.7, diagram $\Gamma$} allows both signs. \woo{7}{Woolf, Lemma 2.1} gives the base case.}
+
+\topic{SOURCE AUDIT}{The exact sequence on the ordinary quotient}{witt}
+\lead{Check the category.}Write $\mathcal C$ for either category in \sect{forms} and $\mathcal U$ for its full subcategory supported in a compact subset of the open set as in \sect{germs}. There is a set of generators up to isomorphism by choosing models of finite polyhedra and maps. Hom sets are real vector spaces. Finite constructions and splittings of actual idempotents add only a set of isomorphism types, so one can work essentially small. Multiplication by two is invertible on Hom groups, even after passage to roofs. Vanishing near the closed complement is stable under triangles, summands and duality by open restriction. Hence $\mathcal U$ is thick and duality stable.
+
+\lead{Two conventions worth checking.}Balmer--Walter use a strengthened octahedral axiom. They explicitly include subquotients of derived categories of exact categories. Our categories are full triangulated subcategories of a bounded sheaf derived category and their Verdier quotients. The same source removes the older weak-cancellation condition.
+
+Their strict relation $\#T=T^{-1}\#$ can be realized from the coherent isomorphisms in \sect{signs}. Take pairs $(A,n)$, compute maps between $T^n A$ and $T^m B$, and detect triangles by evaluation. This is an equivalence with $\mathcal C$. Raise $n$ for translation and send $(A,n)$ to $(\#A,-n)$ for duality. Transport dual maps via $\kappa_n$ and $\kappa_m$. The exponent identity in \sect{signs} makes the shift relation literal on maps. For $\eta$ on a shifted object, an input of shifted degree $i$ and a dual element of shifted degree $k$ give
+\[
+ h(-n,i)+ik+h(n,k)=(i+n)(k-n).
+\]
+Thus transport gives exactly the shifted evaluation of the original $\eta$. The construction restricts to $\mathcal U$ and transports exact comparison functors using their shift isomorphisms.
+
+\lead{Check the boundary.}With $W_r=W^{-r}$ the theorem gives
+\[
+ W_r(\mathcal U)\to W_r(\mathcal C)\to W_r(\mathcal C/\mathcal U)
+   \xrightarrow{\partial} W_{r-1}(\mathcal U).
+\]
+Up to isometry one lifts a quotient form to a symmetric arrow with cone in $\mathcal U$. Its symmetric cone represents the boundary. An exact duality-preserving functor of pairs transports the lift and the diagram of \sect{cone} to such a lift and diagram. Independence of choices gives naturality. In particular it applies to the inclusion used in the comparison chase. There is no completion of the quotient here. Passing to its idempotent completion would require a new comparison.
+\source{\orig{16}{OpenAI 3.1--3.7}. \bw{4}{Balmer--Walter, pp.~130--134, Definition 1.1, Proposition 1.2 and Theorem 2.1 (11)}, especially \bw{7}{p.~133}. \woo{16}{Woolf 3.11} concerns other categories.}
+
+\topic{SOURCE AUDIT}{The remaining imported steps}{other}
+\lead{The signature and the integral bound.}For a semialgebraic generator the direct image is locally a bounded constant complex over a dense union of open pieces. Use finite trivialization on the target, then triangulate the compact fibers. This is the formulation of Hardt in \href{https://users.fmf.uni-lj.si/cimpric/courses04/seminar/SAG.pdf\#page=63}{Coste, Thm.~4.1}, with triangulation as in \href{https://msp.org/agt/2011/11-5/agt-v11-n5-p01-s.pdf}{Hardt et al., \S2.1}. Intersect these open sets for the finite data of one Witt relation. This suffices for \sect{sig}. This uses Coste's 2002 account, p.~62. For arbitrary sphere maps \href{https://pi.math.cornell.edu/~hatcher/AT/AT.pdf}{Hatcher 2C.1 and 2.30} give simplicial approximation and the sum of local degrees. The uniform denominator comes separately from \sect{double}. A rational isomorphism by itself gives no such estimate.
+
+\lead{Two uses of Serre.}In \sect{tel}, for $j>d$ and odd $d\ge3$, finiteness of $\pi_j(S^d)$ is \href{https://www.college-de-france.fr/media/jean-pierre-serre/UPL7235285843586540944_Serre_The_se.pdf}{Serre (1951), V, \S3, Prop.~3, p.~494}. To kill $x$ of order $q$, use \href{https://doi.org/10.2307/1969789}{Serre (1953), V, \S1, Cor.~2 to Prop.~1, p.~288}. Here is the argument on pp.~287--288 with an explicit Hopf map.
+
+For $u\in S^d$ put $R_u=2uu^{\mathsf T}-1$ and fix a unit vector $e$. The map $(u,v)\mapsto R_u R_e v$ has degrees $(2,1)$. The second slice at $u=e$ is the identity. The first at $v=e$ takes $\pm e$ to $e$ and no other preimages occur. At $e$ its tangent derivative is $2\,\id$. Both local degrees are positive since the antipodal map preserves orientation for odd $d$. Nest to the right on $q$ factors, applying a based degree-two map to the last input. Each axis now has degree two. Restriction to the diagonal has degree $2q$ by addition on $H_d$. On $\pi_j$ the diagonal sends $x$ to $(x,\dots,x)$, so
+\[
+ (\Phi_{2q})_*x=q(\Phi_2)_*x=(\Phi_2)_*(qx)=0.
+\]
+Only the additive homomorphism induced by one fixed map is used.
+
+\lead{Two uses of proper base change.}The orbit maps and the maps out of the compact sphere are closed with compact fibers and Hausdorff source and target. The \href{https://stacks.math.columbia.edu/tag/09V4}{Stacks Project, \S20.18} applies on bounded-below complexes. For rational pullback use compact Hausdorff \href{https://stacks.math.columbia.edu/tag/09V2}{\v Cech comparison} with \href{https://stacks.math.columbia.edu/tag/01FD}{functoriality} and the nerve argument in \sect{tel}. For the character sum use \sch{207}{Schapira 11.2.4--5, 11.2.8} for acyclicity and \href{https://stacks.math.columbia.edu/tag/0A5L}{Stacks 13.33.5} for termwise sums. The common lower bound and compactness matter independently.
+
+\lead{Group inputs.}The small-orbit argument in \pard{} requires periodicity, obtained in \sect{chart} from a finite quotient on an open set. The reduction in \sect{end} is stated in \href{https://arxiv.org/pdf/1112.2324v3}{Pardon (2013), p.~1}. Sections \ref{gen}--\ref{gen2} give a second assembly starting directly from the proved second-countable $p$-adic case.
+\source{\orig{24}{OpenAI \S4}, \orig{28}{\S5}, \orig{35}{\S6}. These are checks of the forms of the cited inputs used here. The proofs of the external theorems remain external.}
+
+\topic{EXTENSION}{Scope and proof correspondence}{corres}
+\lead{What changes.}In \sect{gen} the space is still connected, nonempty, Hausdorff and locally Euclidean of a single finite dimension. Only the local models need countable bases. No separability of the acting group is imposed. Its Hausdorffness is forced. A Lie group here may have uncountably many components. Requiring a globally second-countable Lie group would make the conclusion false. For instance the discrete group $(\R,+)$ acts faithfully by translations of the usual real line.
+
+\lead{Consequence for the $p$-adics.}A faithful action of $\Zp$ on such a manifold would give a Lie group structure compatible with the topology of $\Zp$. In exponential coordinates, choose a ball of radius $2\rho$ on which the exponential is injective. For $0<\|v\|<\rho$, the first $2^jv$ of norm at least $\rho$ still lies in this ball. Thus a power of $\exp(v)$ leaves the smaller exponential ball. That ball contains no nontrivial subgroup. This contradicts the existence of the open subgroups $p^k\Zp$ in every identity neighborhood. The closed kernel must therefore be nonzero, and the action factors through a finite quotient.
+
+\lead{Three distinct arguments.}Section \ref{end} derives the $p$-adic exclusion of \orig{2}{OpenAI, Theorem 1.2}. Sections \ref{gen}--\ref{gen2} combine that result with a countability reduction following Umberto Perna's bridge. They use \tao{} and \pard{} with Euclidean balls. For the last step use \href{https://www.math.uni-bielefeld.de/lag/man/011.pdf\#page=7}{analyticity of continuous Lie homomorphisms} on $G^0$. In charts on $aG^0,bG^0,abG^0$ the product is $(u,v)\mapsto b^{-1}ubv$. Inversion from $aG^0$ to $a^{-1}G^0$ is $u\mapsto au^{-1}a^{-1}$. Changes of representatives are analytic translations.
+
+\lead{The separate formal proof.}Umberto Perna, \emph{Unrestricted Hilbert--Smith in Lean: a source-based extension}, \href{https://palomar-registry.org/entry?id=PALOMAR-2026-12-14-000055&version=1}{PALOMAR-2026-12-14-000055, v1}, registered 14 December 2026. The \href{https://data.palomar-registry.org/entries/PALOMAR-2026-12-14-000055-v1.json}{registry record} identifies \href{\bridge/HSPalomarChallenge.lean}{UPerna/hilbert-smith-lean} at
+\[
+ \texttt{20a5027133b20dcbd0d92cad88e9f66cbe99bb1e}.
+\]
+The \href{\bridge/HSPalomarSolution.lean}{solution} and \br{VerifiedInputs}{input declarations} use the \href{https://github.com/adbrw/HS_proof/tree/b75523f0036bc857f31620ee18af970151036311}{D\k{a}browski project} for both $p$-adic exclusion and a compact group embedding. Its paper is credited to \emph{A.~Dabrowski's AI agents}. Perna's AI-assisted assembly credits prior reductions in its \href{\bridge/NOTICE.txt}{source notices}. The $p$-adic corollary above is a deduction here. The registry covers the group theorem. The target is \texttt{Hilbert5.hilbert\_smith\_conjecture}. It supplies no verification of the Witt-group argument.
+\source{The two Lean entry-file hashes match the v1 record. No Lean replay or assertion of priority is made here. See the accompanying translation log for the correspondence of arguments.}
+\topic{APPENDIX}{Terminology and source record}{record}
+\lead{Compact-source generator.}A derived pushforward from a finite compact polyhedron. The source supplies finiteness even when a continuous map has fibers with infinite-dimensional cohomology.
+
+\lead{Dualizing complex.}The complex $\omega_X=a_X^!\R$ representing the dual of compactly supported cohomology for $a_X:X\to\pt$. Its shift by $-d$ is identified with the constant line on an oriented boundaryless $d$-manifold.
+
+\lead{Triangular Witt group.}The group of symmetric forms for the chosen shifted duality, modulo isometry, orthogonal additivity and forms admitting compatible lagrangian triangles. A hyperbolic form pairs an object with its dual by evaluation.
+
+\lead{Roof and germ.}The roof $A\leftarrow C\to B$ represents a morphism after inverting the left arrow. In \eqref{germ} the arrow becomes invertible near the complement. The germ records the resulting map up to further shrinking.
+
+\lead{Dense inclusion.}Every target object is an actual summand of one in the image. A quotient need not contain an image object for each idempotent endomorphism.
+
+\medskip
+{\color{sea}\hrule}\medskip
+\lead{Source of record.}OpenAI, \orig{1}{\emph{The Hilbert--Smith conjecture in every finite dimension}}, OpenAI Math Release preprint, 23 September 2026, 46 pp. Repository \href{\repo/README.md}{openai/math}, commit
+\[
+ \texttt{adc7f1241b42e322a6451854ab7e4b4c146bf78a}.
+\]
+The original PDF has Git blob \texttt{802f4b7a20c0a94ab9ea3157be39188c018a661e}. The links below open the exact TeX inputs and bibliography at this revision.
+
+{\small\sffamily\href{\baseurl/build/main.tex}{Main file}\quad
+\partref{01-introduction}{1 Introduction}\quad \partref{02-categories}{2 Categories}\quad
+\partref{03-localization}{3 Localization}\quad \partref{04-lattice}{4 Lattice}\par
+\partref{05-local-tests}{5 Local tests}\quad \partref{06-character-classes}{6 Character classes}\quad
+\href{\baseurl/build/appendices/duality-signs.tex}{A Duality signs}\quad
+\href{\baseurl/build/references.bib}{References}\quad\href{\repo/LICENSE}{Apache 2.0 license}\par}
+
+
+\lead{Adaptation and AI disclosure.}The \href{\repo/README.md}{repository} credits an internal OpenAI model. OpenAI is the named author of the \href{\baseurl/README.md}{source preprint}. ChatGPT drafted this adaptation, reordered the proof, expanded calculations, produced the diagrams and exercise, and compared the cited inputs. The historical survey and dynamical corollary are omitted. Sections \ref{gen}--\ref{gen2} add a proof following the structure of Umberto Perna's bridge. See \sect{corres} for the separate formal project.
+
+\lead{License.}This modified exposition is supplied under the Apache License, Version 2.0. The distribution includes \texttt{LICENSE} and \texttt{NOTICE.txt}. Attribution implies no endorsement. The original paper is linked at its pinned revision.
+
+\source{The source comparisons in \sect{ledger}--\sect{other} support a reading of the proof with explicit external inputs. This exposition makes no claim to a new solution or to independent verification.}
+\end{document}

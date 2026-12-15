@@ -1,0 +1,59 @@
+Hilbert–Smith through a fixed signature lattice
+Attribution and changes for this adaptation
+Editor of the expository edition: Umberto Perna
+SPDX-License-Identifier: Apache-2.0
+
+This notice was prepared for the adaptation. It is not an upstream NOTICE.
+The license text is in LICENSE. These credits do not alter its terms.
+
+SOURCE OF THE ARGUMENT
+
+OpenAI. The Hilbert–Smith conjecture in every finite dimension.
+OpenAI Math Release preprint, 23 September 2026.
+https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/The-Hilbert-Smith-conjecture-in-every-finite-dimension-September-23-2026/paper.pdf
+Author and citation source
+https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/The-Hilbert-Smith-conjecture-in-every-finite-dimension-September-23-2026/README.md
+Pinned license
+https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/LICENSE
+
+OpenAI is the named author. The repository credits an internal OpenAI model.
+No affiliation, endorsement, approval or new priority is claimed.
+
+MODIFICATIONS AND AI ASSISTANCE
+
+Hilbert-Smith.tex and the PDF generated from it are a substantially
+reorganized expository adaptation. ChatGPT drafted the text and performed
+the source comparison, calculations and editorial revisions at Umberto
+Perna's request. The adaptation starts with the obstruction, changes the
+order and notation of the proof, expands the sign and localization steps,
+adds two diagrams, a student route with an exercise, dependency notes and
+a source comparison, and omits the historical survey and dynamical corollary.
+TRANSLATION-LOG.md describes the changes. No independent peer review or
+machine verification of this prose argument is asserted.
+
+THE ADDITION AND THE SEPARATE FORMAL PROOF
+
+Sections 12–13 add a prose reduction removing the two countability
+hypotheses. They follow the structure of the bridge maintained by Umberto
+Perna with AI assistance, and use the p-adic result of OpenAI's manuscript.
+They use the group ingredients credited in the text, including Newman as
+presented by Pardon, Tao's compact group argument and Gleason–Yamabe.
+
+Umberto Perna. Unrestricted Hilbert–Smith in Lean: a source-based extension.
+Palomar Registry, PALOMAR-2026-12-14-000055, version 1, 14 December 2026.
+https://palomar-registry.org/entry?id=PALOMAR-2026-12-14-000055&version=1
+https://data.palomar-registry.org/entries/PALOMAR-2026-12-14-000055-v1.json
+https://github.com/UPerna/hilbert-smith-lean/blob/20a5027133b20dcbd0d92cad88e9f66cbe99bb1e/HSPalomarSolution.lean
+
+The registered project targets Hilbert5.hilbert_smith_conjecture. Its
+p-adic and compact torsion-free inputs come from the separate project
+associated with A. Dabrowski's AI agents, Integral tail signatures and
+the Hilbert–Smith conjecture.
+https://github.com/adbrw/HS_proof/tree/b75523f0036bc857f31620ee18af970151036311
+The registered project's credits include Cameron-Lyons, tkaiman,
+MechaNuggan, longvvy, BAIPIAOKER and the Formal Conjectures Authors.
+For the precise provenance and license notices of that project see
+https://github.com/UPerna/hilbert-smith-lean/blob/20a5027133b20dcbd0d92cad88e9f66cbe99bb1e/NOTICE.txt
+
+This distribution includes neither Lean code nor the original PDF.
+The registration does not verify this exposition or OpenAI's argument.

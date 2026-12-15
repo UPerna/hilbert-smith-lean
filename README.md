@@ -25,3 +25,7 @@ disclosures.
    `propext`, `Classical.choice`, and `Quot.sound` only. The repository’s
    **Palomar mechanical preflight** workflow runs the pinned full verifier;
    a preflight run does not initiate a submission.
+
+## Reading companion
+
+[Hilbert–Smith through a fixed signature lattice](docs/hilbert-smith-companion/), edited by Umberto Perna, explains OpenAI’s proof and includes a separate countability argument. The companion is not the Lean proof verified by Palomar.
